@@ -1,0 +1,781 @@
+/* ==========================================================
+   Tulu Poster Maker — Scoped Studio Styles
+   Works inside poster.html, ?embed=1 iframes, and standalone
+   <tulu-poster> embeds on third-party sites via --tp-* vars.
+   ========================================================== */
+
+tulu-poster {
+    display: block;
+    position: relative;
+    font-family: var(--tp-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif);
+    color: var(--tp-text, var(--text-primary, #e6e8ec));
+    --tp-bg: var(--bg-primary, #181a1f);
+    --tp-surface: var(--bg-secondary, #23262e);
+    --tp-surface-alt: var(--bg-tertiary, #2f333d);
+    --tp-text: var(--text-primary, #e6e8ec);
+    --tp-text-muted: var(--text-secondary, #9aa1ad);
+    --tp-border: var(--border-color, #3b404c);
+    --tp-accent: var(--accent-color, #4CAF50);
+    --tp-accent-hover: var(--accent-hover, #43a047);
+    --tp-tulu-accent: #26a69a;
+    --tp-tulu-accent-hover: #00897b;
+    --tp-danger: #e55353;
+    --tp-radius: 8px;
+    --tp-stage-bg: #121418;
+    --tp-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+
+tulu-poster[data-resolved-theme="light"],
+body.light-theme tulu-poster:not([theme="dark"]) {
+    --tp-bg: var(--bg-primary, #f3f5f8);
+    --tp-surface: var(--bg-secondary, #ffffff);
+    --tp-surface-alt: var(--bg-tertiary, #f0f2f6);
+    --tp-text: var(--text-primary, #22262e);
+    --tp-text-muted: var(--text-secondary, #626b7a);
+    --tp-border: var(--border-color, #d8dde6);
+    --tp-stage-bg: #e4e8ef;
+    --tp-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+}
+
+tulu-poster *,
+tulu-poster *::before,
+tulu-poster *::after {
+    box-sizing: border-box;
+}
+
+tulu-poster [hidden] {
+    display: none !important;
+}
+
+.tp-studio {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--tp-bg);
+    color: var(--tp-text);
+    border: 1px solid var(--tp-border);
+    border-radius: var(--tp-radius);
+    overflow: hidden;
+    min-height: 680px;
+}
+
+body.tp-embed-page {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--tp-bg, #181a1f);
+}
+
+body.tp-embed-page .tp-studio {
+    border: 0;
+    border-radius: 0;
+    min-height: 100vh;
+}
+
+/* ---------- Top Action Bar ---------- */
+.tp-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--tp-surface);
+    border-bottom: 1px solid var(--tp-border);
+}
+
+.tp-topbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tp-select,
+.tp-input,
+.tp-number {
+    font: inherit;
+    font-size: 13px;
+    color: var(--tp-text);
+    background: var(--tp-surface-alt);
+    border: 1px solid var(--tp-border);
+    border-radius: calc(var(--tp-radius) - 2px);
+    padding: 6px 10px;
+    min-height: 32px;
+}
+
+.tp-select:focus,
+.tp-input:focus,
+.tp-number:focus {
+    outline: none;
+    border-color: var(--tp-accent);
+}
+
+.tp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    padding: 7px 12px;
+    min-height: 32px;
+    border-radius: calc(var(--tp-radius) - 2px);
+    border: 1px solid var(--tp-border);
+    background: var(--tp-surface-alt);
+    color: var(--tp-text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    user-select: none;
+}
+
+.tp-btn:hover:not(:disabled) {
+    border-color: var(--tp-accent);
+    filter: brightness(1.06);
+}
+
+.tp-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.tp-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.tp-btn-primary {
+    background: var(--tp-accent);
+    border-color: var(--tp-accent);
+    color: #fff;
+}
+
+.tp-btn-primary:hover:not(:disabled) {
+    background: var(--tp-accent-hover);
+    border-color: var(--tp-accent-hover);
+    filter: none;
+}
+
+.tp-btn-tulu {
+    background: var(--tp-tulu-accent);
+    border-color: var(--tp-tulu-accent);
+    color: #fff;
+}
+
+.tp-btn-tulu:hover:not(:disabled) {
+    background: var(--tp-tulu-accent-hover);
+    border-color: var(--tp-tulu-accent-hover);
+    filter: none;
+}
+
+.tp-btn-danger {
+    color: #fff;
+    background: var(--tp-danger);
+    border-color: var(--tp-danger);
+}
+
+.tp-btn-sm {
+    padding: 5px 8px;
+    font-size: 12px;
+    min-height: 28px;
+}
+
+.tp-btn-icon {
+    padding: 5px 8px;
+    min-width: 32px;
+}
+
+.tp-btn[aria-pressed="true"] {
+    background: var(--tp-accent);
+    border-color: var(--tp-accent);
+    color: #fff;
+}
+
+.tp-zoom-badge {
+    font-size: 12px;
+    color: var(--tp-text-muted);
+    padding: 0 6px;
+}
+
+/* ---------- Main 3-Column Workspace ---------- */
+.tp-workspace {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr) 296px;
+    flex: 1;
+    min-height: 600px;
+}
+
+/* Left Tool Rail */
+.tp-rail {
+    background: var(--tp-surface);
+    border-right: 1px solid var(--tp-border);
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+}
+
+.tp-rail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--tp-border);
+}
+
+.tp-rail-section:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.tp-rail-heading {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--tp-text-muted);
+    margin-bottom: 2px;
+}
+
+.tp-rail .tp-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 8px 10px;
+}
+
+.tp-shape-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.tp-shape-row .tp-btn {
+    justify-content: center;
+    padding: 7px 4px;
+    font-size: 12px;
+}
+
+/* Center Canvas Stage */
+.tp-stage-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--tp-stage-bg);
+    background-image: radial-gradient(rgba(128, 128, 128, 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+    overflow: auto;
+    min-height: 440px;
+    transition: padding-bottom 0.25s ease;
+}
+
+.tp-studio.tp-drawer-open .tp-stage-wrap {
+    padding-bottom: 340px;
+    justify-content: flex-start;
+}
+
+.tp-canvas-shell {
+    position: relative;
+    box-shadow: var(--tp-shadow);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+    line-height: 0;
+    flex-shrink: 0;
+}
+
+.tp-stage-wrap.tp-drag-over::after {
+    content: 'Drop images onto poster';
+    position: absolute;
+    inset: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(38, 166, 154, 0.18);
+    border: 2px dashed var(--tp-tulu-accent);
+    border-radius: var(--tp-radius);
+    color: var(--tp-text);
+    font-size: 16px;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.tp-stage-hint {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--tp-text-muted);
+    text-align: center;
+}
+
+/* Right Context Inspector + Layers */
+.tp-inspector {
+    background: var(--tp-surface);
+    border-left: 1px solid var(--tp-border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: calc(100vh - 140px);
+}
+
+body.tp-embed-page .tp-inspector {
+    max-height: calc(100vh - 54px);
+}
+
+.tp-panel-block {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--tp-border);
+}
+
+.tp-panel-block:last-child {
+    border-bottom: 0;
+}
+
+.tp-panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tp-text-muted);
+    margin-bottom: 10px;
+}
+
+.tp-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--tp-tulu-accent);
+    color: #fff;
+    letter-spacing: 0.04em;
+}
+
+.tp-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.tp-field:last-child {
+    margin-bottom: 0;
+}
+
+.tp-field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--tp-text-muted);
+}
+
+.tp-field-label strong {
+    color: var(--tp-text);
+    font-weight: 600;
+}
+
+.tp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tp-row-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tp-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.tp-color {
+    width: 36px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--tp-border);
+    border-radius: calc(var(--tp-radius) - 2px);
+    background: var(--tp-surface-alt);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.tp-range {
+    width: 100%;
+    accent-color: var(--tp-accent);
+    cursor: pointer;
+}
+
+.tp-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tp-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--tp-border);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s;
+}
+
+.tp-swatch:hover {
+    transform: scale(1.12);
+    border-color: var(--tp-text);
+}
+
+.tp-seg {
+    display: inline-flex;
+    width: 100%;
+    border: 1px solid var(--tp-border);
+    border-radius: calc(var(--tp-radius) - 2px);
+    overflow: hidden;
+    background: var(--tp-surface-alt);
+}
+
+.tp-seg button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--tp-text);
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 8px;
+    cursor: pointer;
+}
+
+.tp-seg button[aria-pressed="true"] {
+    background: var(--tp-accent);
+    color: #fff;
+}
+
+.tp-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--tp-text);
+    cursor: pointer;
+}
+
+.tp-checkbox-row input {
+    accent-color: var(--tp-accent);
+}
+
+/* ---------- Layers List ---------- */
+.tp-layers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.tp-layer-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: calc(var(--tp-radius) - 2px);
+    background: var(--tp-surface-alt);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.tp-layer-item:hover {
+    border-color: var(--tp-border);
+}
+
+.tp-layer-item.tp-active {
+    border-color: var(--tp-accent);
+    background: rgba(76, 175, 80, 0.14);
+}
+
+.tp-layer-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tp-layer-actions {
+    display: flex;
+    gap: 3px;
+}
+
+.tp-layer-actions button {
+    border: 0;
+    background: transparent;
+    color: var(--tp-text-muted);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.tp-layer-actions button:hover {
+    background: var(--tp-border);
+    color: var(--tp-text);
+}
+
+.tp-layers-empty {
+    font-size: 12px;
+    color: var(--tp-text-muted);
+    font-style: italic;
+}
+
+/* ---------- Slide-Up Tulu Keyboard Drawer ---------- */
+.tp-drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950;
+    background: var(--tp-surface);
+    border-top: 2px solid var(--tp-tulu-accent);
+    box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.4);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.24s;
+    pointer-events: none;
+    max-height: 58vh;
+    overflow-y: auto;
+}
+
+tulu-poster[drawer-mode="contained"] .tp-drawer {
+    position: absolute;
+}
+
+.tp-drawer.tp-open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    pointer-events: auto;
+}
+
+.tp-drawer-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 10px 14px 14px;
+}
+
+.tp-drawer-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.tp-drawer-title {
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tp-drawer-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.tp-drawer-preview-wrap {
+    position: relative;
+    margin-bottom: 8px;
+}
+
+tulu-poster .tulu-keyboard-caret-mirror {
+    position: absolute;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    box-sizing: border-box;
+}
+
+tulu-poster .tulu-keyboard-caret-marker {
+    position: absolute;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--tp-tulu-accent);
+    pointer-events: none;
+    z-index: 2;
+    border-radius: 1px;
+    animation: tp-caret-blink 1s step-end infinite;
+    display: none;
+}
+
+@keyframes tp-caret-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.tp-drawer-preview {
+    width: 100%;
+    min-height: 48px;
+    max-height: 92px;
+    padding: 8px 12px;
+    font-size: 22px;
+    line-height: 1.45;
+    border: 1px solid var(--tp-border);
+    border-radius: calc(var(--tp-radius) - 2px);
+    background: var(--tp-surface-alt);
+    color: var(--tp-text);
+    resize: none;
+    caret-color: transparent;
+}
+
+.tp-drawer-preview:focus {
+    outline: none;
+    border-color: var(--tp-tulu-accent);
+}
+
+.tp-drawer-kannada-wrap {
+    margin-bottom: 8px;
+}
+
+.tp-drawer-kannada {
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 14px;
+    border: 1px solid var(--tp-border);
+    border-radius: calc(var(--tp-radius) - 2px);
+    background: var(--tp-surface-alt);
+    color: var(--tp-text);
+}
+
+/* Forward --tp-* theme tokens to internal <tulu-keyboard> */
+tulu-poster tulu-keyboard {
+    --tk-bg: var(--tp-surface-alt);
+    --tk-key-bg: var(--tp-surface);
+    --tk-fn-key-bg: var(--tp-bg);
+    --tk-key-color: var(--tp-text);
+    --tk-key-border: var(--tp-border);
+    --tk-accent: var(--tp-tulu-accent);
+    --tk-enter-bg: var(--tp-tulu-accent);
+    --tk-enter-color: #ffffff;
+    --tk-key-size: 40px;
+    --tk-label-size: 20px;
+    max-width: none;
+}
+
+/* Toast inside studio (for standalone <tulu-poster> without common.js) */
+.tp-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 10px);
+    background: #22262e;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1200;
+}
+
+.tp-toast.tp-show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ---------- Poster Host Page Wrapper ---------- */
+.poster-page-container {
+    flex: 1;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1040px) {
+    .tp-workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+    }
+
+    .tp-rail {
+        border-right: 0;
+        border-bottom: 1px solid var(--tp-border);
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .tp-rail-section {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        border-bottom: 0;
+        padding-bottom: 0;
+        gap: 6px;
+    }
+
+    .tp-rail-heading {
+        display: none;
+    }
+
+    .tp-rail .tp-btn {
+        width: auto;
+    }
+
+    .tp-inspector {
+        border-left: 0;
+        border-top: 1px solid var(--tp-border);
+        max-height: none;
+    }
+
+    .tp-stage-wrap {
+        min-height: 360px;
+        padding: 14px;
+    }
+}
+
+@media (max-width: 640px) {
+    .poster-page-container {
+        padding: 8px;
+    }
+
+    .tp-topbar {
+        padding: 8px 10px;
+    }
+
+    .tp-drawer-inner {
+        padding: 8px 8px 12px;
+    }
+
+    tulu-poster tulu-keyboard {
+        --tk-key-size: 38px;
+        --tk-label-size: 18px;
+    }
+}

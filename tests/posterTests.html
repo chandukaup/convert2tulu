@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tests - Tulu Poster Maker</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+        #output {
+            white-space: pre-wrap;
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Poster Maker Test Results</h1>
+    <div id="output">Running tests...</div>
+
+    <!-- Dependencies & modules under test -->
+    <script src="../js/baravu/mapping.js"></script>
+    <script src="../js/baravu/converter.js"></script>
+    <script src="../js/poster/curve.js"></script>
+    <script src="../js/poster/history.js"></script>
+    <script src="../js/poster/tuluText.js"></script>
+
+    <!-- Test suite -->
+    <script src="posterTests.js"></script>
+
+    <script>
+        const output = document.getElementById('output');
+        const originalLog = console.log;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            output.textContent += args.join(' ') + '\n';
+        };
+
+        window.addEventListener('load', () => {
+            output.textContent = '';
+            runAllPosterTests();
+        });
+    </script>
+</body>
+</html>

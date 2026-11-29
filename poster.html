@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tulu Poster Maker - Create Posters in Tulu Script Online</title>
+    <meta name="description" content="Free online Tulu poster maker. Combine Tulu script (with built-in Tulu keyboard), normal fonts, curved & circular text, backgrounds, photos, and shapes.">
+    <meta name="author" content="Chandrahasa">
+    <link rel="canonical" href="https://convert2tulu.netlify.app/poster">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@500;700;800&family=Noto+Sans+Kannada:wght@400;700&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
+    <link rel="stylesheet" href="/css/common.css?v=1.02">
+    <link rel="stylesheet" href="/css/poster.css?v=1.03">
+</head>
+<body data-help="poster">
+    <!-- Header (hidden in ?embed=1 mode) -->
+    <div id="header"></div>
+
+    <!-- Main Poster Studio -->
+    <div class="poster-page-container" id="posterContainer">
+        <tulu-poster id="tuluPoster" preset="square"></tulu-poster>
+    </div>
+
+    <!-- Footer (hidden in ?embed=1 mode) -->
+    <div id="footer"></div>
+
+    <script src="/js/components.js?v=1.02"></script>
+    <script>
+        (function initPosterHost() {
+            const params = new URLSearchParams(window.location.search);
+            const isEmbed = params.get('embed') === '1' || params.get('embed') === 'true';
+            const posterEl = document.getElementById('tuluPoster');
+
+            if (isEmbed) {
+                document.body.classList.add('tp-embed-page');
+                const container = document.getElementById('posterContainer');
+                container.classList.remove('poster-page-container');
+            } else {
+                document.getElementById('header').innerHTML = renderHeader();
+                document.getElementById('footer').innerHTML = renderFooter();
+            }
+
+            const themeParam = params.get('theme');
+            if (themeParam === 'light' || themeParam === 'dark') {
+                document.body.dataset.themeLocked = 'true';
+                document.body.classList.toggle('light-theme', themeParam === 'light');
+                posterEl.setAttribute('theme', themeParam);
+            }
+
+            const presetParam = params.get('preset');
+            if (presetParam) {
+                posterEl.setAttribute('preset', presetParam);
+            }
+
+            const accentParam = params.get('accent');
+            if (accentParam && /^#[0-9a-fA-F]{3,8}$/.test(accentParam)) {
+                posterEl.style.setProperty('--tp-accent', accentParam);
+            }
+
+            // Allow embedding parent pages to theme the iframe via postMessage
+            window.addEventListener('message', event => {
+                const msg = event.data;
+                if (!msg || typeof msg !== 'object' || msg.type !== 'tulu-poster:theme') return;
+                if (msg.theme === 'light' || msg.theme === 'dark') {
+                    document.body.dataset.themeLocked = 'true';
+                    document.body.classList.toggle('light-theme', msg.theme === 'light');
+                    posterEl.setAttribute('theme', msg.theme);
+                }
+                if (msg.vars && typeof msg.vars === 'object') {
+                    Object.entries(msg.vars).forEach(([key, val]) => {
+                        if (/^--(tp|tk)-[a-z0-9-]+$/i.test(key) && typeof val === 'string') {
+                            posterEl.style.setProperty(key, val);
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
+
+    <script type="text/javascript" src="/js/common.js?v=1.02" charset="utf-8"></script>
+    <script src="/tulu-poster.js?v=1.03"></script>
+</body>
+</html>

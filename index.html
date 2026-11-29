@@ -22,7 +22,7 @@
     <!-- Canonical URL -->
     <link rel="canonical" href="https://convert2tulu.netlify.app/">
 
-    <link rel="stylesheet" href="/css/common.css?v=1.02">
+    <link rel="stylesheet" href="/css/common.css?v=1.03">
 </head>
 <body>
     <!-- Header -->
@@ -37,12 +37,44 @@
             <a href="converter.html" class="hero-btn">Get Started →</a>
         </section>
 
+        <a class="poster-feature" href="poster.html">
+            <div class="poster-feature-copy">
+                <span class="poster-feature-kicker">New</span>
+                <h3>Poster Maker</h3>
+                <p>Design posters with Tulu script, curved text, photos, and shapes. The Tulu keyboard is built in.</p>
+                <span class="poster-feature-cta">Open Poster Maker →</span>
+            </div>
+            <div class="poster-feature-stage" aria-hidden="true">
+                <div class="poster-mini poster-mini-back"></div>
+                <div class="poster-mini">
+                    <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <path id="posterFeatureArc" d="M 28 108 Q 140 18 252 108" fill="none"/>
+                        </defs>
+                        <text fill="#ffffff" font-family="baravu_1, sans-serif" font-size="34">
+                            <textPath href="#posterFeatureArc" startOffset="50%" text-anchor="middle">tuLunawA</textPath>
+                        </text>
+                        <rect x="62" y="118" width="156" height="40" rx="20" fill="#fde68a"/>
+                        <text x="140" y="145" text-anchor="middle" fill="#0f172a" font-family="baravu_1, sans-serif" font-size="22">tuLu lipi</text>
+                    </svg>
+                </div>
+            </div>
+        </a>
+
         <!-- Converter Cards -->
         <section>
             <h3 class="main-section-title">Choose Your Converter</h3>
             <div class="converter-cards">
-                <!-- Standard Converter (Recommended) -->
+                <!-- Tulu Keyboard (Recommended) -->
                 <div class="card recommended">
+                    <div class="card-icon">⌨️</div>
+                    <h4 class="card-title">Tulu Keyboard</h4>
+                    <p class="card-description">Tap an on-screen keyboard to type in Tulu. No Kannada keyboard needed.</p>
+                    <a href="tulukeyboard.html" class="card-btn">Open →</a>
+                </div>
+
+                <!-- Standard Converter -->
+                <div class="card">
                     <div class="card-icon">📝</div>
                     <h4 class="card-title">Standard Converter</h4>
                     <p class="card-description">View original Kannada and converted Tulu side by side.</p>
@@ -55,14 +87,6 @@
                     <h4 class="card-title">Single Textarea</h4>
                     <p class="card-description">Real-time conversion in one text box. Some features may not work well on mobile. For the best experience, use a desktop.</p>
                     <a href="converter-single.html" class="card-btn">Open →</a>
-                </div>
-
-                <!-- Tulu Keyboard -->
-                <div class="card">
-                    <div class="card-icon">⌨️</div>
-                    <h4 class="card-title">Tulu Keyboard</h4>
-                    <p class="card-description">Tap an on-screen keyboard to type in Tulu. No Kannada keyboard needed.</p>
-                    <a href="tulukeyboard.html" class="card-btn">Open →</a>
                 </div>
 
                 <!-- Classic Version -->
@@ -78,14 +102,6 @@
 
     <!-- Footer -->
     <div id="footer"></div>
-
-    <script>
-        // const APP_VERSION = "1.01";
-    </script>
-
-    <script>
-        alert(' APP_VERSION '+APP_VERSION);
-    </script>
 
     <!-- js for components -->
     <script src="/js/components.js?v=1.02"></script>

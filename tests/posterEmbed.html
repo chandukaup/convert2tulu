@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embed check - Tulu Poster Maker</title>
+    <!-- Deliberately does not load the site's CSS, like a third-party page. -->
+    <style>
+        body {
+            font-family: Georgia, serif;
+            padding: 24px;
+            background: #fdf6ec;
+            color: #3a2b1c;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        h1, h2 { font-weight: 600; margin-bottom: 8px; }
+        p { margin-bottom: 16px; color: #6b5339; }
+        section { margin-bottom: 40px; }
+
+        /* Native theme override using --tp-* tokens */
+        #warmPoster {
+            --tp-bg: #f7ebd8;
+            --tp-surface: #fffaf2;
+            --tp-surface-alt: #f3e2c7;
+            --tp-stage-bg: #ebd5b3;
+            --tp-text: #3a2b1c;
+            --tp-text-muted: #7a5c3d;
+            --tp-border: #d9b98a;
+            --tp-accent: #b5542c;
+            --tp-accent-hover: #96411f;
+            --tp-tulu-accent: #8f3d1e;
+            --tp-tulu-accent-hover: #732f15;
+            --tp-radius: 12px;
+            --tp-font: Georgia, serif;
+        }
+
+        iframe.embed-frame {
+            width: 100%;
+            height: 760px;
+            border: 2px solid #d9b98a;
+            border-radius: 12px;
+            background: #fff;
+        }
+        code { background: #f3e2c7; padding: 2px 6px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Tulu Poster Maker — Embed Verification</h1>
+    <p>This page loads no Convert2Tulu stylesheets, simulating a third-party site.</p>
+
+    <section>
+        <h2>1. Native Light-DOM Embed (&lt;tulu-poster&gt;) with custom warm theme</h2>
+        <p>Last export event: <code id="lastExport">none</code></p>
+        <tulu-poster
+            id="warmPoster"
+            theme="light"
+            preset="square"
+            drawer-mode="contained"
+            font="mallige"
+            font-url="../assets/fonts/malligev1.4.ttf"
+        ></tulu-poster>
+    </section>
+
+    <section>
+        <h2>2. Iframe Embed (poster.html?embed=1&amp;theme=light)</h2>
+        <iframe
+            class="embed-frame"
+            src="../poster.html?embed=1&theme=light&preset=portrait&accent=%23b5542c"
+            allow="clipboard-write"
+            title="Embedded Tulu Poster Maker"
+        ></iframe>
+    </section>
+
+    <script src="../tulu-poster.js"></script>
+    <script>
+        document.getElementById('warmPoster').addEventListener('export', event => {
+            document.getElementById('lastExport').textContent =
+                `format=${event.detail.format}, bytes=${event.detail.blob.size}`;
+        });
+        window.addEventListener('message', event => {
+            if (event.data && event.data.type === 'tulu-poster:export') {
+                document.getElementById('lastExport').textContent =
+                    `iframe postMessage format=${event.data.format}, len=${event.data.dataUrl.length}`;
+            }
+        });
+    </script>
+</body>
+</html>
