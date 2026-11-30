@@ -1,0 +1,41 @@
+# 301 the .html duplicates onto the clean URLs used in rel=canonical.
+# force is required because those HTML files exist; without it Netlify
+# serves the file and the redirect never runs.
+# Pretty URLs still serve /converter from converter.html. These rules
+# match only the .html paths, so they do not loop.
+
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/converter.html"
+  to = "/converter"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/converter-single.html"
+  to = "/converter-single"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/converter-original.html"
+  to = "/converter-original"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/poster.html"
+  to = "/poster"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/tulukeyboard.html"
+  to = "/tulukeyboard"
+  status = 301
+  force = true

@@ -3,18 +3,34 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Convert to Tulu</title>
-    <meta name="description" content="Convert to Tulu">
+    <title>Original Kannada to Tulu Converter (Tulu Sri)</title>
+    <meta name="description" content="The original Convert to Tulu tool: Kannada script is mapped via Malayalam and shown with the Tulu Sri font.">
     <meta name="author" content="Chandrahasa">
+    <link rel="canonical" href="https://convert2tulu.netlify.app/converter-original">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:title" content="Original Kannada to Tulu Converter (Tulu Sri)">
+    <meta property="og:description" content="The original Convert to Tulu tool: Kannada script is mapped via Malayalam and shown with the Tulu Sri font.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://convert2tulu.netlify.app/converter-original">
+    <meta property="og:image" content="https://convert2tulu.netlify.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_IN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Original Kannada to Tulu Converter">
+    <meta name="twitter:description" content="The original Convert to Tulu tool, shown with the Tulu Sri font.">
+    <meta name="twitter:image" content="https://convert2tulu.netlify.app/og-image.png">
+    <meta name="twitter:creator" content="@chandukaup">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="stylesheet" href="/css/app.css?v=1.02">
+    <link rel="stylesheet" href="/css/app.css?v=1.03">
 </head>
 
 <body>
     <div class="container">
         <div class="row center white-text">
-            <h3> Convert to Tulu </h3>
+            <h1 class="original-title">Original Kannada to Tulu Converter</h1>
             <span>
                 <button onclick="window.location.href='/'" class="btn waves-effect waves-light blue lighten-2 modal-trigger">
                     <span class="valign-wrapper">
@@ -78,7 +94,7 @@
                     <div class="card-content">
                         <div class="tuluTxtContainer">
                             <div id="tuluTxt" class="tuluTxt"></div>
-                            <div class="watermark right"> Visit: https://convert2tulu.netlify.app :) </div>
+                            <div class="watermark right" id="siteWatermark"> Visit: https://convert2tulu.netlify.app :) </div>
                         </div>
                     </div>
                 </div>
@@ -188,7 +204,16 @@
 
     <script type="text/javascript" src="/js/tulusri/mapping.js?v=1.02" charset="utf-8"></script>
     <script type="text/javascript" src="/js/tulusri/converter.js?v=1.02" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/watermark.js?v=1.00" charset="utf-8"></script>
     <script type="text/javascript" src="/js/app.js?v=1.02" charset="utf-8"></script>
+    <script>
+        if (window.CONVERT2TULU_WATERMARK) {
+            var siteWatermark = document.getElementById('siteWatermark');
+            if (siteWatermark) {
+                siteWatermark.textContent = ' Visit: https://' + window.CONVERT2TULU_WATERMARK + ' :) ';
+            }
+        }
+    </script>
 
     <script>
         $(document).ready(function () {

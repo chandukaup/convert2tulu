@@ -82,7 +82,7 @@ body {
     align-items: center;
 }
 
-.header h1 {
+.header .site-name {
     font-size: 24px;
     font-weight: 600;
     position: absolute;
@@ -138,7 +138,7 @@ body {
     margin-bottom: 10px;
 }
 
-.hero h2 {
+.hero h1 {
     font-size: 48px;
     font-weight: 700;
     margin-bottom: 20px;
@@ -214,7 +214,7 @@ body {
     text-transform: uppercase;
 }
 
-.poster-feature-copy h3 {
+.poster-feature-copy h2 {
     margin: 0 0 8px;
     font-size: 32px;
     line-height: 1.15;
@@ -298,7 +298,83 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 30px;
-    margin-bottom: 80px;
+    margin-bottom: 48px;
+}
+
+.tool-heading {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 18px;
+    color: var(--text-primary);
+}
+
+.poster-tool-heading {
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.about-tulu {
+    margin: 8px 0 24px;
+    padding: 36px 40px;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    text-align: left;
+}
+
+.about-tulu h2 {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 32px 0 12px;
+    color: var(--text-primary);
+}
+
+.about-tulu h2:first-child {
+    margin-top: 0;
+}
+
+.about-tulu h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 20px 0 6px;
+    color: var(--text-primary);
+}
+
+.about-tulu p,
+.about-tulu li {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.about-tulu p {
+    margin: 0 0 14px;
+}
+
+.about-tulu ol {
+    margin: 0 0 8px 1.25em;
+}
+
+.about-tulu li + li {
+    margin-top: 8px;
+}
+
+.about-tulu a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px dashed var(--accent-color);
+}
+
+.about-tulu a:hover {
+    border-bottom-style: solid;
+}
+
+.about-tulu [lang="kn"] {
+    font-family: "Noto Sans Kannada", "Nirmala UI", "Kannada MN", sans-serif;
+    color: var(--text-primary);
 }
 
 .card {
@@ -799,7 +875,7 @@ body.help-open {
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-    .header h1 {
+    .header .site-name {
         position: static;
         transform: none;
         font-size: 20px;
@@ -831,8 +907,20 @@ body.help-open {
         grid-template-columns: 1fr;
     }
 
-            .hero h2 {
+            .hero h1 {
                 font-size: 32px;
+            }
+
+            .about-tulu {
+                padding: 24px 18px;
+            }
+
+            .about-tulu h2 {
+                font-size: 22px;
+            }
+
+            .tool-heading {
+                font-size: 24px;
             }
             
             .hero p {
@@ -855,7 +943,7 @@ body.help-open {
                 margin-bottom: 40px;
             }
 
-            .poster-feature-copy h3 {
+            .poster-feature-copy h2 {
                 font-size: 26px;
             }
 

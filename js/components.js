@@ -10,7 +10,7 @@ function renderInfo() {
 function renderHeader() {
     return `
         <div class="header">
-            <h1>Convert to Tulu</h1>
+            <p class="site-name">Convert to Tulu</p>
             <button class="header-btn">
                 <a href="/" class="header-btn1" rel="noopener">
                     🏡 Home

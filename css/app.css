@@ -72,6 +72,13 @@ textarea {
     text-shadow: 1px 1px 1px black;
 }
 
+.original-title {
+    font-size: 2.92rem;
+    line-height: 110%;
+    margin: 1.9466666667rem 0 1.168rem 0;
+    font-weight: 400;
+}
+
 .download, .settings {
     margin: 2px;
 }
