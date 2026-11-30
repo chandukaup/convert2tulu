@@ -115,14 +115,32 @@ function clearAll() {
     }
 }
 
+function safeStorageGet(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function safeStorageSet(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        /* third-party iframe or restricted storage */
+    }
+}
+
 function toggleDebug() {
     const debugPanel = document.getElementById('debugPanel');
+    if (!debugPanel) return;
     debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
 }
 
 // Debug function
 function debugLog(message) {
     const debugPanel = document.getElementById('debugPanel');
+    if (!debugPanel) return;
     const timestamp = new Date().toLocaleTimeString();
     debugPanel.innerHTML = `[${timestamp}] ${message}<br>` + debugPanel.innerHTML;
 }
@@ -133,13 +151,17 @@ function toggleTheme() {
     
     body.classList.toggle('light-theme');
     
-    if (body.classList.contains('light-theme')) {
-        themeIcon.textContent = '🌙';
-        localStorage.setItem('theme', 'light');
+    const isLight = body.classList.contains('light-theme');
+    if (isLight) {
+        if (themeIcon) themeIcon.textContent = '🌙';
+        safeStorageSet('theme', 'light');
     } else {
-        themeIcon.textContent = '☀️';
-        localStorage.setItem('theme', 'dark');
+        if (themeIcon) themeIcon.textContent = '☀️';
+        safeStorageSet('theme', 'dark');
     }
+    window.dispatchEvent(new CustomEvent('convert2tulu:themechange', {
+        detail: { theme: isLight ? 'light' : 'dark' }
+    }));
 }
 
 // downloading as image
@@ -279,6 +301,17 @@ const PAGE_HELP = {
             'Bottom row: <strong>ಓಂ</strong> and <strong>ಶ್ರೀ</strong> phrase keys, <strong>123</strong> for numbers and punctuation (tap again for letters), and space / full stop / new line.',
             'Choose a Baravu font from the font selector; use <strong>Copy Text</strong> or image buttons to share what is in the Tulu Text box.'
         ]
+    },
+    poster: {
+        title: 'Poster maker',
+        bullets: [
+            'Use <strong>+ Tulu Text</strong> to add Tulu script to the poster — the on-screen <strong>Tulu keyboard</strong> slides up at the bottom so you can watch the poster update live.',
+            'Double-click any Tulu text on the poster (or click <strong>Edit Tulu Text</strong> in the inspector) to reopen the Tulu keyboard for that layer.',
+            'Use <strong>+ Normal Text</strong> for English, Kannada, or display fonts; double-click directly on the poster to type with your regular keyboard.',
+            'Select any text layer to curve it into an arch or full circle, add outline stroke or shadow, and change font, size, color, or letter spacing.',
+            'Set a solid, gradient, or photo <strong>Background</strong>, upload multiple overlay <strong>Images</strong>, add <strong>Shapes</strong>, and reorder layers in the right panel.',
+            'Use <strong>Undo / Redo</strong> (Ctrl/Cmd+Z) freely, and export at full resolution via <strong>PNG</strong>, <strong>JPG</strong>, or <strong>Copy Image</strong>.'
+        ]
     }
 };
 
@@ -328,30 +361,32 @@ function showHelp() {
 
 // Load saved theme on page load
 function loadTheme() {
-    const savedTheme = localStorage.getItem('theme');
+    if (document.body.dataset.themeLocked === 'true') return;
+    const savedTheme = safeStorageGet('theme');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
     if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
-        document.getElementById('themeIcon').textContent = '🌙';
-        document.getElementById('themeText').textContent = 'Dark';
+        if (themeIcon) themeIcon.textContent = '🌙';
+        if (themeText) themeText.textContent = 'Dark';
     }
 }
 
 // Inialization Functions
 window.addEventListener('load', () => {
     // Load theme
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-        document.body.classList.add('light-theme');
-        document.getElementById('themeIcon').textContent = '🌙';
-        document.getElementById('themeText').textContent = 'Dark';
-    }
+    loadTheme();
     
     // Initialize font
     const fontSelect = document.getElementById('fontSelect');
-    const selectedOption = fontSelect.options[fontSelect.selectedIndex];
-    window.currentFontType = selectedOption.parentElement.label;
-    window.currentFont = fontSelect.value;
-    applyFont(fontSelect.value);
+    if (fontSelect && fontSelect.options && fontSelect.selectedIndex >= 0) {
+        const selectedOption = fontSelect.options[fontSelect.selectedIndex];
+        window.currentFontType = selectedOption.parentElement.label;
+        window.currentFont = fontSelect.value;
+        if (typeof tuluOutput !== 'undefined' && tuluOutput) {
+            applyFont(fontSelect.value);
+        }
+    }
     
     // Focus on Kannada input
     if (window.kannadaInput) kannadaInput.focus();
