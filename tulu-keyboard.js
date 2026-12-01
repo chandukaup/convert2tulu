@@ -2,7 +2,7 @@
     <tulu-keyboard> - an on-screen keyboard for writing Tulu script.
 
     Usage:
-        <script src="https://convert2tulu.netlify.app/tulu-keyboard.js"></script>
+        <script src="https://convert2tulu.com/tulu-keyboard.js"></script>
         <tulu-keyboard></tulu-keyboard>
 
     Attributes:

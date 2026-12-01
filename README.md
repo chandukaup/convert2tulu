@@ -39,7 +39,7 @@ Replace `v1.0.0` with the tag you tested. You only change behavior when you bump
 **Optional — Netlify (always the current production deploy):**
 
 ```html
-<script src="https://convert2tulu.netlify.app/tulu-keyboard.js"></script>
+<script src="https://convert2tulu.com/tulu-keyboard.js"></script>
 ```
 
 Use this to try the latest build on the live site. It can change whenever `master` is deployed, without a new tag.
@@ -113,7 +113,7 @@ You can also use `element.kannada`, `element.baravu`, and `element.clear()` from
 | `target` | CSS selector of your own output box | none (uses built-in box) |
 | `persist` | `localStorage` key to keep text across refreshes | none |
 
-On **convert2tulu.netlify.app** only, fonts can be chosen without `font-url` because the site already loads Baravu in CSS. Everywhere else, use `font-url` (one file). With `font-url` set, the `font` attribute only names the internal font family; glyphs always come from that single URL.
+On **convert2tulu.com** only, fonts can be chosen without `font-url` because the site already loads Baravu in CSS. Everywhere else, use `font-url` (one file). With `font-url` set, the `font` attribute only names the internal font family; glyphs always come from that single URL.
 
 Key labels **Kannada** or **IAST** use normal Unicode/Latin on the keys; output still uses your `font-url`.
 
@@ -140,4 +140,4 @@ You may copy `tulu-keyboard.js` and the folders `js/baravu/` and `js/tulukeyboar
 A local check page lives at `tests/tuluKeyboardEmbed.html`.
 
 ## Online Demo
-Online version is available at [https://convert2tulu.netlify.app](https://convert2tulu.netlify.app)
+Online version is available at [https://convert2tulu.com](https://convert2tulu.com)

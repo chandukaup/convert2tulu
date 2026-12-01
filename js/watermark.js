@@ -1,10 +1,10 @@
 /*
  * Text drawn in a corner of images downloaded from the converter and the poster maker.
- * Change this one string when a custom domain replaces convert2tulu.netlify.app.
- * Canonical links, sitemap.xml, and robots.txt hardcode the same host and need the same update.
+ * This is the primary site host. Canonical links, sitemap.xml, robots.txt,
+ * and the on-page watermark in converter-original.html use the same host.
  */
 (function (root) {
-    var WATERMARK_TEXT = 'convert2tulu.netlify.app';
+    var WATERMARK_TEXT = 'convert2tulu.com';
     root.CONVERT2TULU_WATERMARK = WATERMARK_TEXT;
 
     function stampConvert2TuluWatermark(dataUrl, mimeType) {
