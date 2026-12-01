@@ -193,23 +193,26 @@ function downloadImage() {
         style
     };
     
-    domtoimage.toPng(node, params).then(function(dataUrl) {
-        // Restore original styles
+    function restoreDownloadStyles() {
         node.style.height = originalHeight;
         node.style.overflow = originalOverflow;
         node.style.resize = originalResize;
-        
-        // Download
+    }
+
+    domtoimage.toPng(node, params).then(function(dataUrl) {
+        restoreDownloadStyles();
+        if (typeof window.stampConvert2TuluWatermark !== 'function') return dataUrl;
+        return window.stampConvert2TuluWatermark(dataUrl, 'image/png').catch(function(error) {
+            console.error('Watermark failed:', error);
+            return dataUrl;
+        });
+    }).then(function(dataUrl) {
         const link = document.createElement('a');
         link.href = dataUrl;
         link.download = 'tulu-text.png';
         link.click();
     }).catch(function(error) {
-        // Restore on error too
-        node.style.height = originalHeight;
-        node.style.overflow = originalOverflow;
-        node.style.resize = originalResize;
-        
+        restoreDownloadStyles();
         console.error('Download failed:', error);
         alert('Failed to download image');
     });

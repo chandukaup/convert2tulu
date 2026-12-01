@@ -3,16 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Convert to Tulu</title>
-    <meta name="description" content="Convert to Tulu">
+    <title>Live Kannada to Tulu Converter – Single Text Box</title>
+    <meta name="description" content="Type in Kannada and see Tulu script appear in the same box, in real time. Works best on a desktop.">
     <meta name="author" content="Chandrahasa">
-    <link rel="stylesheet" href="/css/common.css?v=1.02">
+    <link rel="canonical" href="https://convert2tulu.netlify.app/converter-single">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:title" content="Live Kannada to Tulu Converter – Single Text Box">
+    <meta property="og:description" content="Type in Kannada and see Tulu script appear in the same box, in real time. Works best on a desktop.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://convert2tulu.netlify.app/converter-single">
+    <meta property="og:image" content="https://convert2tulu.netlify.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_IN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Live Kannada to Tulu Converter">
+    <meta name="twitter:description" content="Type in Kannada and see Tulu script appear in the same box, in real time.">
+    <meta name="twitter:image" content="https://convert2tulu.netlify.app/og-image.png">
+    <meta name="twitter:creator" content="@chandukaup">
+    <link rel="stylesheet" href="/css/common.css?v=1.04">
 </head>
 <body>
     <!-- Header -->
     <div id="header"></div>
 
     <div class="container">
+
+        <h1 class="tool-heading">Live Kannada to Tulu Converter</h1>
 
         <!-- Info -->
         <div id="info"></div>
@@ -44,7 +62,7 @@
     <div id="footer"></div>
 
     <!-- js for components -->
-    <script src="/js/components.js?v=1.02"></script>
+    <script src="/js/components.js?v=1.03"></script>
     <script>
         document.getElementById('header').innerHTML = renderHeader();
         document.getElementById('info').innerHTML = renderInfo();
@@ -61,7 +79,8 @@
     <script type="text/javascript" src="/js/baravu/converter.js?v=1.02" charset="utf-8"></script>
 
     <!-- js for application -->
-    <script type="text/javascript" src="/js/common.js?v=1.02" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/watermark.js?v=1.00" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.03" charset="utf-8"></script>
     <script type="text/javascript" src="/js/appConverterSingle.js?v=1.02" charset="utf-8"></script>
 
     <!-- for download image -->

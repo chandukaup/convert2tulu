@@ -1875,21 +1875,34 @@
             }
         }
 
+        function deliverExport(dataUrl, fmt, triggerDownload) {
+            const blob = dataUrlToBlob(dataUrl);
+            if (triggerDownload) {
+                const ext = fmt === 'jpeg' ? 'jpg' : 'png';
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = `tulu-poster.${ext}`;
+                link.click();
+                showStudioToast(`Downloaded ${ext.toUpperCase()}!`);
+            }
+            const detail = { dataUrl, blob, format: fmt };
+            emitExport(detail);
+            return detail;
+        }
+
         function exportImage(format = 'png', triggerDownload = true) {
             try {
                 const { dataUrl, format: fmt } = renderCleanDataUrl(format);
-                const blob = dataUrlToBlob(dataUrl);
-                if (triggerDownload) {
-                    const ext = fmt === 'jpeg' ? 'jpg' : 'png';
-                    const link = document.createElement('a');
-                    link.href = dataUrl;
-                    link.download = `tulu-poster.${ext}`;
-                    link.click();
-                    showStudioToast(`Downloaded ${ext.toUpperCase()}!`);
+                const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
+                if (triggerDownload && typeof window.stampConvert2TuluWatermark === 'function') {
+                    return window.stampConvert2TuluWatermark(dataUrl, mime)
+                        .then(stamped => deliverExport(stamped, fmt, true))
+                        .catch(err => {
+                            console.error('tulu-poster: watermark failed', err);
+                            return deliverExport(dataUrl, fmt, true);
+                        });
                 }
-                const detail = { dataUrl, blob, format: fmt };
-                emitExport(detail);
-                return detail;
+                return deliverExport(dataUrl, fmt, triggerDownload);
             } catch (err) {
                 console.error('tulu-poster: export failed', err);
                 showStudioToast('Export failed — check if any external image blocked CORS.');

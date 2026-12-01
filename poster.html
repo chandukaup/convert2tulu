@@ -4,15 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tulu Poster Maker - Create Posters in Tulu Script Online</title>
-    <meta name="description" content="Free online Tulu poster maker. Combine Tulu script (with built-in Tulu keyboard), normal fonts, curved & circular text, backgrounds, photos, and shapes.">
+    <meta name="description" content="Free online Tulu poster maker. Combine Tulu script (with built-in Tulu keyboard), normal fonts, curved and circular text, backgrounds, photos, and shapes.">
     <meta name="author" content="Chandrahasa">
     <link rel="canonical" href="https://convert2tulu.netlify.app/poster">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:title" content="Tulu Poster Maker - Create Posters in Tulu Script Online">
+    <meta property="og:description" content="Design posters with Tulu script, curved text, photos, and shapes. The Tulu keyboard is built in.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://convert2tulu.netlify.app/poster">
+    <meta property="og:image" content="https://convert2tulu.netlify.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_IN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tulu Poster Maker">
+    <meta name="twitter:description" content="Design posters with Tulu script, curved text, photos, and shapes.">
+    <meta name="twitter:image" content="https://convert2tulu.netlify.app/og-image.png">
+    <meta name="twitter:creator" content="@chandukaup">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@500;700;800&family=Noto+Sans+Kannada:wght@400;700&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
-    <link rel="stylesheet" href="/css/common.css?v=1.02">
-    <link rel="stylesheet" href="/css/poster.css?v=1.03">
+    <link rel="stylesheet" href="/css/common.css?v=1.04">
+    <link rel="stylesheet" href="/css/poster.css?v=1.04">
 </head>
 <body data-help="poster">
     <!-- Header (hidden in ?embed=1 mode) -->
@@ -20,13 +35,14 @@
 
     <!-- Main Poster Studio -->
     <div class="poster-page-container" id="posterContainer">
+        <h1 class="tool-heading poster-tool-heading">Tulu Poster Maker</h1>
         <tulu-poster id="tuluPoster" preset="square"></tulu-poster>
     </div>
 
     <!-- Footer (hidden in ?embed=1 mode) -->
     <div id="footer"></div>
 
-    <script src="/js/components.js?v=1.02"></script>
+    <script src="/js/components.js?v=1.03"></script>
     <script>
         (function initPosterHost() {
             const params = new URLSearchParams(window.location.search);
@@ -37,6 +53,8 @@
                 document.body.classList.add('tp-embed-page');
                 const container = document.getElementById('posterContainer');
                 container.classList.remove('poster-page-container');
+                const heading = container.querySelector('.poster-tool-heading');
+                if (heading) heading.remove();
             } else {
                 document.getElementById('header').innerHTML = renderHeader();
                 document.getElementById('footer').innerHTML = renderFooter();
@@ -79,7 +97,7 @@
         })();
     </script>
 
-    <script type="text/javascript" src="/js/common.js?v=1.02" charset="utf-8"></script>
-    <script src="/tulu-poster.js?v=1.03"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.03" charset="utf-8"></script>
+    <script src="/tulu-poster.js?v=1.04"></script>
 </body>
 </html>

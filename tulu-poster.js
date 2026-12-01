@@ -54,6 +54,7 @@
         { src: () => new URL('js/poster/curve.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterCurve) },
         { src: () => new URL('js/poster/history.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterHistory) },
         { src: () => new URL('js/poster/tuluText.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterTuluText) },
+        { src: () => new URL('js/watermark.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof window.stampConvert2TuluWatermark === 'function' },
         { src: () => new URL('js/poster/studio.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterStudio) }
     ];
 

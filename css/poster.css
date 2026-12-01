@@ -66,6 +66,10 @@ body.tp-embed-page {
     background: var(--tp-bg, #181a1f);
 }
 
+body.tp-embed-page .poster-tool-heading {
+    display: none;
+}
+
 body.tp-embed-page .tp-studio {
     border: 0;
     border-radius: 0;
