@@ -1,8 +1,221 @@
+# Primary host is https://convert2tulu.com.
+#
+# Every domain rule below names its host. A path-only "/*" rule that
+# points at https://convert2tulu.com/:splat would also match the primary
+# host and 301 to itself forever. Do not add a rule whose from-host is
+# convert2tulu.com.
+#
+# Netlify matches the scheme in "from", so http and https are separate
+# rules (https://docs.netlify.com/manage/routing/redirects/redirect-options/).
+# force = true is required because these paths exist as files; without
+# it Netlify serves the file and the redirect never runs.
+#
+# A placeholder matches a final path segment including its extension, so
+# a rule like "/:page.html" → "/:page" cannot strip ".html". Each old
+# .html URL is listed explicitly, ahead of that host's splat, so
+# convert2tulu.netlify.app/converter.html lands on
+# https://convert2tulu.com/converter in one hop. The splat would
+# otherwise keep the .html path and need the path rules at the bottom
+# for a second hop.
+#
+# These host rules match only the production netlify.app site. They do
+# not match deploy-preview or branch subdomains.
+#
+# www.convert2tulu.com must stay a domain alias, and the apex must stay
+# the primary custom domain. Netlify already 301s the non-primary of
+# that pair to the primary, and project rules cannot reverse it. The
+# www rules below point the same way (www → https://convert2tulu.com,
+# path kept), so they do not fight that redirect. If www were set as
+# the primary domain, Netlify would send the apex to www while these
+# rules send www to the apex, and the two would loop.
+
+# --- https://convert2tulu.netlify.app .html → clean primary URL ---
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/index.html"
+  to = "https://convert2tulu.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/converter.html"
+  to = "https://convert2tulu.com/converter"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/converter-single.html"
+  to = "https://convert2tulu.com/converter-single"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/converter-original.html"
+  to = "https://convert2tulu.com/converter-original"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/poster.html"
+  to = "https://convert2tulu.com/poster"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/tulukeyboard.html"
+  to = "https://convert2tulu.com/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/*"
+  to = "https://convert2tulu.com/:splat"
+  status = 301
+  force = true
+
+# --- http://convert2tulu.netlify.app (scheme is matched separately) ---
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/index.html"
+  to = "https://convert2tulu.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/converter.html"
+  to = "https://convert2tulu.com/converter"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/converter-single.html"
+  to = "https://convert2tulu.com/converter-single"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/converter-original.html"
+  to = "https://convert2tulu.com/converter-original"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/poster.html"
+  to = "https://convert2tulu.com/poster"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/tulukeyboard.html"
+  to = "https://convert2tulu.com/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/*"
+  to = "https://convert2tulu.com/:splat"
+  status = 301
+  force = true
+
+# --- https://www.convert2tulu.com ---
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/index.html"
+  to = "https://convert2tulu.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/converter.html"
+  to = "https://convert2tulu.com/converter"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/converter-single.html"
+  to = "https://convert2tulu.com/converter-single"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/converter-original.html"
+  to = "https://convert2tulu.com/converter-original"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/poster.html"
+  to = "https://convert2tulu.com/poster"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/tulukeyboard.html"
+  to = "https://convert2tulu.com/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/*"
+  to = "https://convert2tulu.com/:splat"
+  status = 301
+  force = true
+
+# --- http://www.convert2tulu.com ---
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/index.html"
+  to = "https://convert2tulu.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/converter.html"
+  to = "https://convert2tulu.com/converter"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/converter-single.html"
+  to = "https://convert2tulu.com/converter-single"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/converter-original.html"
+  to = "https://convert2tulu.com/converter-original"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/poster.html"
+  to = "https://convert2tulu.com/poster"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/tulukeyboard.html"
+  to = "https://convert2tulu.com/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/*"
+  to = "https://convert2tulu.com/:splat"
+  status = 301
+  force = true
+
 # 301 the .html duplicates onto the clean URLs used in rel=canonical.
+# These are path-only, so they apply on the primary host (and on
+# preview deploys, which the host rules above do not match).
 # force is required because those HTML files exist; without it Netlify
 # serves the file and the redirect never runs.
 # Pretty URLs still serve /converter from converter.html. These rules
 # match only the .html paths, so they do not loop.
+# They sit after the host rules. A path-only rule matches every host,
+# and the first match wins, so putting them first would send
+# convert2tulu.netlify.app/converter.html to /converter on the old host
+# and need a second hop to the primary domain.
 
 [[redirects]]
   from = "/index.html"

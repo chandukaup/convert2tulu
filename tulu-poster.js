@@ -2,7 +2,7 @@
     <tulu-poster> - an embeddable Fabric.js Poster Maker with integrated Tulu Keyboard.
 
     Usage (Native Light-DOM Embed):
-        <script src="https://convert2tulu.netlify.app/tulu-poster.js"></script>
+        <script src="https://convert2tulu.com/tulu-poster.js"></script>
         <tulu-poster theme="light" preset="square" font-url="/fonts/baravu_1.ttf"></tulu-poster>
 
     Attributes:

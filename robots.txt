@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://convert2tulu.netlify.app/sitemap.xml
+Sitemap: https://convert2tulu.com/sitemap.xml
