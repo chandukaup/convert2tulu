@@ -48,7 +48,7 @@
 
     const DEPENDENCIES = [
         { src: () => FABRIC_CDN, loaded: () => typeof window.fabric !== 'undefined' },
-        { src: () => new URL('js/baravu/mapping.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof window.KB_CONSONANTS_MAPPING !== 'undefined' },
+        { src: () => new URL('js/baravu/mapping.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof KB_CONSONANTS_MAPPING !== 'undefined' },
         { src: () => new URL('js/baravu/converter.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof window.convertKannadaToASCII === 'function' },
         { src: () => new URL('tulu-keyboard.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(customElements.get('tulu-keyboard')) },
         { src: () => new URL('js/poster/curve.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterCurve) },

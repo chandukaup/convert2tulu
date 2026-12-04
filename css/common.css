@@ -1371,3 +1371,24 @@ body.keyboard-embed .unicode-page .text-area.large.unicode-output {
     color: var(--accent-color);
     font-weight: 500;
 }
+
+.embed-snippet-title {
+    font-size: 18px;
+    margin: 18px 0 8px;
+}
+
+.embed-demo-frame {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg-secondary);
+}
+
+.embed-demo-mount {
+    min-height: 480px;
+}
+
+.embed-demo-mount tulu-poster {
+    display: block;
+    min-height: 720px;
+}
