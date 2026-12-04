@@ -22,7 +22,7 @@
     <meta name="twitter:description" content="Convert Kannada-script text to Tulu script side by side, then download an image.">
     <meta name="twitter:image" content="https://convert2tulu.com/og-image.png">
     <meta name="twitter:creator" content="@chandukaup">
-    <link rel="stylesheet" href="/css/common.css?v=1.05">
+    <link rel="stylesheet" href="/css/common.css?v=1.06">
 </head>
 <body>
     <!-- Header -->
@@ -63,11 +63,11 @@
 
         <div class="tulu-section converter-unicode">
             <div class="unicode-label-row">
-                <label class="tulu-label" for="unicodeOutput">Unicode Tulu (Tulu-Tigalari)</label>
+                <label class="tulu-label" for="unicodeOutput">Tulu Unicode (Tulu-Tigalari)</label>
                 <button type="button" class="section-btn" onclick="copyUnicodeText()">Copy Unicode</button>
             </div>
             <textarea id="unicodeOutput" class="text-area large unicode-output" readonly placeholder="Unicode Tulu will appear here..."></textarea>
-            <p class="unicode-note">Same joining rule as the <a href="/tulukeyboard-unicode">Unicode keyboard</a>: a virama between consonants becomes the Tulu conjoiner (U+113D0), and a virama anywhere else stays U+113CE. Short ಎ/ಒ and Kannada digits have no Tulu letter and stay as they are.</p>
+            <p class="unicode-note">Same joining rule as the <a href="/tulukeyboard-unicode">Tulu Unicode Keyboard</a>: a virama between consonants becomes the Tulu conjoiner (U+113D0), and a virama anywhere else stays U+113CE. Short ಎ/ಒ and Kannada digits have no Tulu letter and stay as they are.</p>
         </div>
 
         <div id="action-button-section"></div>
@@ -77,7 +77,7 @@
     <div id="footer"></div>
 
     <!-- js for components -->
-    <script src="/js/components.js?v=1.04"></script>
+    <script src="/js/components.js?v=1.05"></script>
     <script>
         document.getElementById('header').innerHTML = renderHeader();
         document.getElementById('info').innerHTML = renderInfo();
@@ -95,7 +95,7 @@
 
     <!-- js for application -->
     <script type="text/javascript" src="/js/watermark.js?v=1.01" charset="utf-8"></script>
-    <script type="text/javascript" src="/js/common.js?v=1.05" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.06" charset="utf-8"></script>
     <script src="/js/unicode/mapping.js?v=1.01"></script>
     <script src="/js/unicode/converter.js?v=1.01"></script>
     <script type="text/javascript" src="/js/appConverter.js?v=1.03" charset="utf-8"></script>

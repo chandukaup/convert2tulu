@@ -54,7 +54,7 @@ function copyUnicodeText() {
     if (!unicodeOutput) return;
     unicodeOutput.select();
     document.execCommand('copy');
-    showToast('Unicode Tulu copied');
+    showToast('Tulu Unicode copied');
 }
 
 function applySplitter() {

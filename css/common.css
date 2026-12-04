@@ -1296,3 +1296,78 @@ body.light-theme .unicode-page .text-area.tulu-output {
         min-height: 110px;
     }
 }
+
+body.keyboard-embed {
+    min-height: 0;
+}
+
+body.keyboard-embed #header,
+body.keyboard-embed #footer,
+body.keyboard-embed .keyboard-mode-switch,
+body.keyboard-embed .tool-heading,
+body.keyboard-embed .info,
+body.keyboard-embed .unicode-note,
+body.keyboard-embed #action-button-section {
+    display: none !important;
+}
+
+body.keyboard-embed .container {
+    padding: 8px 10px 12px;
+    max-width: 720px;
+}
+
+body.keyboard-embed .keyboard-page .text-area.large,
+body.keyboard-embed .unicode-page .text-area.large.unicode-output {
+    min-height: 88px;
+}
+
+.embed-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.embed-choice button {
+    background: var(--button-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.embed-choice button[aria-pressed="true"] {
+    background: #4DB6AC;
+    border-color: #4DB6AC;
+    color: #fff;
+}
+
+.embed-snippet {
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: var(--text-primary);
+}
+
+.embed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+}
+
+.embed-guide {
+    color: var(--accent-color);
+    font-weight: 500;
+}

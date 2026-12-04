@@ -10,11 +10,38 @@
         layout        auto | wide | compact
         target        CSS selector of the output box
         persist       localStorage key
- */
-const TuluUnicodeLogic = TuluUnicodeKeyboard;
 
+    One script tag is enough. If the mapping scripts are not already on the page,
+    this file loads them from the same origin as itself, then defines the element.
+    Mallige Unicode is loaded from that same origin (OFL; see assets/fonts/OFL-MalligeUnicode.txt).
+ */
 (() => {
     if (customElements.get('tulu-unicode-keyboard')) return;
+
+    const script = document.currentScript;
+    const base = new URL('.', (script && script.src) || location.href);
+    const FONT_URL = new URL('assets/fonts/MalligeUnicode-v2.woff2', base).href;
+
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            const el = document.createElement('script');
+            el.src = src;
+            el.onload = () => resolve();
+            el.onerror = () => reject(new Error('tulu-unicode-keyboard: could not load ' + src));
+            document.head.appendChild(el);
+        });
+    }
+
+    function defineElement() {
+    if (customElements.get('tulu-unicode-keyboard')) return;
+    const TuluUnicodeLogic = TuluUnicodeKeyboard;
+    try {
+        const face = new FontFace('Mallige Unicode', `url(${JSON.stringify(FONT_URL)})`);
+        document.fonts.add(face);
+        face.load().catch(() => {});
+    } catch (err) {
+        console.warn('tulu-unicode-keyboard: font failed', err);
+    }
 
     const FONT_STACK = "'Mallige Unicode', 'Noto Serif Tulu', serif";
     const WIDE_LAYOUT_MIN_WIDTH = 600;
@@ -22,7 +49,7 @@ const TuluUnicodeLogic = TuluUnicodeKeyboard;
     const STYLES = `
         @font-face {
             font-family: 'Mallige Unicode';
-            src: url('/assets/fonts/MalligeUnicode-v2.woff2') format('woff2');
+            src: url(${JSON.stringify(FONT_URL)}) format('woff2');
             font-weight: 400;
             font-style: normal;
             font-display: swap;
@@ -114,7 +141,7 @@ const TuluUnicodeLogic = TuluUnicodeKeyboard;
             this.shadowRoot.innerHTML = `
                 <style>${STYLES}</style>
                 <div class="toolbar" part="toolbar"></div>
-                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Unicode Tulu text"></div>
+                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu Unicode text"></div>
                 <div class="keyboard" part="keyboard"></div>
             `;
             this._toolbar = this.shadowRoot.querySelector('.toolbar');
@@ -512,4 +539,15 @@ const TuluUnicodeLogic = TuluUnicodeKeyboard;
     }
 
     customElements.define('tulu-unicode-keyboard', UnicodeKeyboardElement);
+    }
+
+    if (typeof TuluUnicodeKeyboard !== 'undefined' && typeof joinTuluConjuncts === 'function') {
+        defineElement();
+    } else {
+        loadScript(new URL('js/unicode/mapping.js', base).href)
+            .then(() => loadScript(new URL('js/unicode/converter.js', base).href))
+            .then(() => loadScript(new URL('js/unicode/keyboardLogic.js', base).href))
+            .then(defineElement)
+            .catch(err => console.error(err));
+    }
 })();

@@ -307,11 +307,11 @@ const PAGE_HELP = {
             'Keys with an <strong>orange dot</strong> are Tulu-only sounds. Use <strong>split</strong> when two consonants should not join into one conjunct.',
             'Bottom row: <strong>ಓಂ</strong> and <strong>ಶ್ರೀ</strong> phrase keys, <strong>123</strong> for numbers and punctuation (tap again for letters), and space / full stop / new line.',
             'Choose a Baravu font from the font selector; use <strong>Copy Text</strong> or image buttons to share what is in the Tulu Text box.',
-            'The <a href="/tulukeyboard-unicode">Unicode keyboard</a> types real Tulu-Tigalari characters you can paste into other apps. This page stays on the Baravu font.'
+            'The <a href="/tulukeyboard-unicode">Tulu Unicode Keyboard</a> types real Tulu-Tigalari characters you can paste into other apps. This page stays on the Baravu font.'
         ]
     },
     unicode: {
-        title: 'Unicode Tulu keyboard',
+        title: 'Tulu Unicode Keyboard',
         bullets: [
             'The text box is real Unicode Tulu-Tigalari (U+11380–U+113FF), shown in Mallige Unicode. <strong>Copy Text</strong> copies those characters.',
             'Tap a consonant, then tap a form in the vowel row. That row shows the last consonant with each vowel.',

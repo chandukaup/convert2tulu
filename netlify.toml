@@ -342,3 +342,14 @@
   to = "/tulukeyboard-unicode"
   status = 301
   force = true
+
+# Mallige Unicode is OFL and is loaded by the keyboard script on other sites.
+[[headers]]
+  for = "/assets/fonts/MalligeUnicode-v2.woff2"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/assets/fonts/OFL-MalligeUnicode.txt"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

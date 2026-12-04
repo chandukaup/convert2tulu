@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unicode Tulu Keyboard – Type Tulu-Tigalari Online</title>
+    <title>Tulu Unicode Keyboard – Type Tulu-Tigalari Online</title>
     <meta name="description" content="Type real Unicode Tulu-Tigalari (U+11380–U+113FF) with an on-screen keyboard. Copy the text into any app that has a Tulu font.">
     <meta name="author" content="Chandrahasa">
     <link rel="canonical" href="https://convert2tulu.com/tulukeyboard-unicode">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preload" href="/assets/fonts/MalligeUnicode-v2.woff2" as="font" type="font/woff2" crossorigin>
-    <meta property="og:title" content="Unicode Tulu Keyboard – Type Tulu-Tigalari Online">
+    <meta property="og:title" content="Tulu Unicode Keyboard – Type Tulu-Tigalari Online">
     <meta property="og:description" content="On-screen keyboard for real Unicode Tulu-Tigalari. Copy the characters into other apps.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://convert2tulu.com/tulukeyboard-unicode">
@@ -19,34 +19,34 @@
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_IN">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Unicode Tulu Keyboard">
+    <meta name="twitter:title" content="Tulu Unicode Keyboard">
     <meta name="twitter:description" content="Type real Unicode Tulu-Tigalari and copy it anywhere.">
     <meta name="twitter:image" content="https://convert2tulu.com/og-image.png">
     <meta name="twitter:creator" content="@chandukaup">
-    <link rel="stylesheet" href="/css/common.css?v=1.05">
+    <link rel="stylesheet" href="/css/common.css?v=1.06">
 </head>
 <body data-help="unicode">
     <div id="header"></div>
 
     <div class="container keyboard-page unicode-page">
 
-        <h1 class="tool-heading">Unicode Tulu Keyboard</h1>
+        <h1 class="tool-heading">Tulu Unicode Keyboard</h1>
 
         <div class="keyboard-mode-switch">
             <span class="caption">Keyboard</span>
             <div class="seg" role="tablist" aria-label="Keyboard">
                 <a href="/tulukeyboard">Baravu</a>
-                <a href="/tulukeyboard-unicode" aria-current="page">Unicode</a>
+                <a href="/tulukeyboard-unicode" aria-current="page">Tulu Unicode</a>
             </div>
         </div>
 
         <div class="info">
             <span class="info-icon">💡</span>
-            <span>Tap the keys to type Unicode Tulu-Tigalari. Copy the text and paste it anywhere that has a Tulu font. The <a href="/tulukeyboard">Baravu keyboard</a> is unchanged.</span>
+            <span>Tap the keys to type Unicode Tulu-Tigalari. Copy the text and paste it anywhere that has a Tulu font. The <a href="/tulukeyboard">Baravu keyboard</a> is unchanged. <a href="/#embed">Add this keyboard to your site</a>.</span>
         </div>
 
         <div class="tulu-section">
-            <label class="tulu-label" for="tuluOutput">Unicode Tulu</label>
+            <label class="tulu-label" for="tuluOutput">Tulu Unicode</label>
             <div class="tulu-output-wrap">
                 <textarea id="tuluOutput" class="text-area large tulu-output unicode-output" rows="3"
                     placeholder="Tap the keys below…" aria-readonly="true" autocomplete="off" autocorrect="off"
@@ -65,7 +65,7 @@
 
     <div id="footer"></div>
 
-    <script src="/js/components.js?v=1.04"></script>
+    <script src="/js/components.js?v=1.05"></script>
     <script>
         document.getElementById('header').innerHTML = renderHeader();
         document.getElementById('footer').innerHTML = renderFooter();
@@ -80,11 +80,11 @@
     </script>
 
     <script type="text/javascript" src="/js/watermark.js?v=1.01" charset="utf-8"></script>
-    <script type="text/javascript" src="/js/common.js?v=1.05" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.06" charset="utf-8"></script>
     <script src="/js/unicode/mapping.js?v=1.01"></script>
     <script src="/js/unicode/converter.js?v=1.01"></script>
     <script src="/js/unicode/keyboardLogic.js?v=1.01"></script>
-    <script src="/tulu-unicode-keyboard.js?v=1.00"></script>
+    <script src="/tulu-unicode-keyboard.js?v=1.01"></script>
     <script>
         const unicodeKeyboard = document.getElementById('unicodeKeyboard');
         const unicodeCodes = document.getElementById('unicodeCodes');
@@ -98,6 +98,25 @@
 
         showUnicodeCodes();
         unicodeKeyboard.addEventListener('change', showUnicodeCodes);
+
+        const embedParams = new URLSearchParams(location.search);
+        if (embedParams.get('embed') === '1') {
+            document.body.classList.add('keyboard-embed');
+            document.body.dataset.themeLocked = 'true';
+            document.body.classList.toggle('light-theme', embedParams.get('theme') === 'light');
+            const labels = embedParams.get('labels');
+            if (labels === 'tulu' || labels === 'kannada' || labels === 'iast') {
+                unicodeKeyboard.setAttribute('labels', labels);
+            }
+            unicodeKeyboard.addEventListener('change', event => {
+                window.parent.postMessage({
+                    source: 'convert2tulu',
+                    keyboard: 'unicode',
+                    text: event.detail.text,
+                    codePoints: event.detail.codePoints
+                }, '*');
+            });
+        }
     </script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
