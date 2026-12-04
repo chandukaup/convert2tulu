@@ -56,6 +56,14 @@ body.light-theme {
     src: url('../assets/fonts/malligev1.4.ttf') format('truetype');
 }
 
+@font-face {
+    font-family: 'Mallige Unicode';
+    src: url('../assets/fonts/MalligeUnicode-v2.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -402,6 +410,20 @@ body {
     left: 50%;
     transform: translateX(-50%);
     background: var(--accent-color);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.card.fresh::before {
+    content: "New";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4DB6AC;
     color: white;
     padding: 5px 15px;
     border-radius: 20px;
@@ -1150,6 +1172,119 @@ body.light-theme tulu-keyboard {
     --tk-key-border: #DADCE0;
     --tk-key-shadow: rgba(60, 64, 67, 0.2);
     --tk-vowel-hover-bg: #E4E7E9;
+}
+
+tulu-unicode-keyboard {
+    --tk-bg: #263238;
+    --tk-key-bg: #3B464C;
+    --tk-fn-key-bg: #2E3A40;
+    --tk-key-color: #FFFFFF;
+    --tk-key-border: #4A565C;
+    --tk-key-shadow: rgba(0, 0, 0, 0.4);
+    --tk-vowel-hover-bg: #2E3A40;
+    --tk-accent: #4DB6AC;
+    --tk-enter-bg: #4DB6AC;
+    --tk-enter-color: #FFFFFF;
+    --tk-label-size: 22px;
+    max-width: none;
+}
+
+body.light-theme tulu-unicode-keyboard {
+    --tk-bg: #F0F4F9;
+    --tk-key-bg: #FFFFFF;
+    --tk-fn-key-bg: #E4E7E9;
+    --tk-key-color: #3C4043;
+    --tk-key-border: #DADCE0;
+    --tk-key-shadow: rgba(60, 64, 67, 0.2);
+    --tk-vowel-hover-bg: #E4E7E9;
+}
+
+.keyboard-mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 16px;
+}
+
+.keyboard-mode-switch .caption {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.keyboard-mode-switch .seg {
+    display: inline-flex;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--button-bg);
+}
+
+.keyboard-mode-switch .seg a {
+    color: var(--text-primary);
+    text-decoration: none;
+    padding: 7px 14px;
+    font-size: 14px;
+}
+
+.keyboard-mode-switch .seg a[aria-current="page"] {
+    background: #4DB6AC;
+    color: #fff;
+}
+
+.unicode-page .text-area.large.unicode-output {
+    font-family: 'Mallige Unicode', 'Noto Serif Tulu', serif;
+    font-size: 32px;
+    line-height: 1.7;
+    min-height: 160px;
+}
+
+.unicode-page .text-area.tulu-output {
+    caret-color: #26c6da;
+}
+
+body.light-theme .unicode-page .text-area.tulu-output {
+    caret-color: #00838f;
+}
+
+.unicode-codes {
+    margin: 8px 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    word-break: break-all;
+}
+
+.unicode-note {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.unicode-note a,
+.unicode-label-row a {
+    color: var(--accent-color);
+}
+
+.unicode-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.unicode-label-row .tulu-label {
+    margin-bottom: 0;
+}
+
+.converter-unicode .text-area.unicode-output {
+    font-family: 'Mallige Unicode', 'Noto Serif Tulu', serif;
+    font-size: 28px;
+    line-height: 1.7;
+    min-height: 140px;
 }
 
 @media (max-width: 768px) {

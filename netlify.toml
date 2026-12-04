@@ -68,6 +68,12 @@
   force = true
 
 [[redirects]]
+  from = "https://convert2tulu.netlify.app/unicode.html"
+  to = "https://convert2tulu.com/unicode"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://convert2tulu.netlify.app/*"
   to = "https://convert2tulu.com/:splat"
   status = 301
@@ -108,6 +114,12 @@
 [[redirects]]
   from = "http://convert2tulu.netlify.app/tulukeyboard.html"
   to = "https://convert2tulu.com/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/unicode.html"
+  to = "https://convert2tulu.com/unicode"
   status = 301
   force = true
 
@@ -156,6 +168,12 @@
   force = true
 
 [[redirects]]
+  from = "https://www.convert2tulu.com/unicode.html"
+  to = "https://convert2tulu.com/unicode"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "https://www.convert2tulu.com/*"
   to = "https://convert2tulu.com/:splat"
   status = 301
@@ -196,6 +214,12 @@
 [[redirects]]
   from = "http://www.convert2tulu.com/tulukeyboard.html"
   to = "https://convert2tulu.com/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/unicode.html"
+  to = "https://convert2tulu.com/unicode"
   status = 301
   force = true
 
@@ -250,5 +274,11 @@
 [[redirects]]
   from = "/tulukeyboard.html"
   to = "/tulukeyboard"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/unicode.html"
+  to = "/unicode"
   status = 301
   force = true

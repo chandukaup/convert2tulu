@@ -19,6 +19,15 @@ this only in desktop.
 - An on-screen keyboard for typing in Tulu script without a Kannada keyboard. Tap a consonant, then pick its vowel form from the row above it.
 - Key labels can be shown in Tulu script, Kannada or IAST.
 - Tulu-only sounds (marked with an orange dot) and the splitter have their own keys.
+- The text is Kannada behind the scenes, shown with a Baravu font. It is not Unicode Tulu.
+
+### Unicode Tulu Keyboard
+- A separate keyboard at `/unicode` that types real Tulu-Tigalari characters (U+11380–U+113FF). Copy them into any app that has a Tulu-Tigalari font.
+- The Baravu keyboard and the existing converters are unchanged.
+- Short e and o are not keys: the Unicode block only has EE and OO. Digits are ASCII 0–9.
+- A word-final virama stays U+113CE. A virama followed by another consonant is stored as the conjoiner (U+113D0) so the font can draw a conjunct.
+- The page self-hosts Mallige Unicode (OFL). Noto Serif Tulu is not published on Google Fonts.
+- The standard converter also shows a direct Unicode mapping. That box keeps a Kannada virama as U+113CE and does not build conjuncts.
 
 All converters allow you to download the converted text as an image. You can customize the font color, weight, and size, as well as the background color. Additionally, you can upload your own background image before downloading.
 

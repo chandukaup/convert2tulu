@@ -64,6 +64,8 @@ function changeFont() {
         if (confirm('Switching between Baravu and Tulusri fonts will clear your text as they use different encoding systems.\n\nContinue?')) {
             kannadaInput.value = '';
             tuluOutput.value = '';
+            const unicodeOutput = document.getElementById('unicodeOutput');
+            if (unicodeOutput) unicodeOutput.value = '';
             applyFont(selectedFont);
             window.currentFontType = newFontType;
         } else {
@@ -110,6 +112,8 @@ function clearAll() {
     if (confirm('Are you sure you want to clear all text?')) {
         kannadaInput.value = '';
         tuluOutput.value = '';
+        const unicodeOutput = document.getElementById('unicodeOutput');
+        if (unicodeOutput) unicodeOutput.value = '';
         kannadaInput.focus();
         debugLog('Text cleared');
     }
@@ -302,7 +306,19 @@ const PAGE_HELP = {
             '<strong>Key labels:</strong> Tulu, ಕನ್ನಡ, or IAST changes only what is printed on the keys; output stays Tulu script.',
             'Keys with an <strong>orange dot</strong> are Tulu-only sounds. Use <strong>split</strong> when two consonants should not join into one conjunct.',
             'Bottom row: <strong>ಓಂ</strong> and <strong>ಶ್ರೀ</strong> phrase keys, <strong>123</strong> for numbers and punctuation (tap again for letters), and space / full stop / new line.',
-            'Choose a Baravu font from the font selector; use <strong>Copy Text</strong> or image buttons to share what is in the Tulu Text box.'
+            'Choose a Baravu font from the font selector; use <strong>Copy Text</strong> or image buttons to share what is in the Tulu Text box.',
+            'The <a href="/unicode">Unicode keyboard</a> types real Tulu-Tigalari characters you can paste into other apps. This page stays on the Baravu font.'
+        ]
+    },
+    unicode: {
+        title: 'Unicode Tulu keyboard',
+        bullets: [
+            'The text box is real Unicode Tulu-Tigalari (U+11380–U+113FF), shown in Mallige Unicode. <strong>Copy Text</strong> copies those characters.',
+            'Tap a consonant, then tap a form in the vowel row. That row shows the last consonant with each vowel.',
+            'Tulu-Tigalari has no short e or o, so those keys are not there. Use ಏ and ಓ. Number keys are ordinary 0–9, because the script has no digits.',
+            'A virama at the end of a word stays a virama. Tap another consonant after it and the keyboard writes the Tulu conjoiner, which the font draws as a conjunct.',
+            '<strong>Key labels</strong> can be Tulu, Kannada, or IAST. That only changes the keys, not the text.',
+            'Use <strong>split</strong> when two consonants should not join. ಱ and ೞ (ḻ) have their own keys.'
         ]
     },
     poster: {

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unicode Tulu Keyboard – Type Tulu-Tigalari Online</title>
+    <meta name="description" content="Type real Unicode Tulu-Tigalari (U+11380–U+113FF) with an on-screen keyboard. Copy the text into any app that has a Tulu font.">
+    <meta name="author" content="Chandrahasa">
+    <link rel="canonical" href="https://convert2tulu.com/unicode">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/assets/fonts/MalligeUnicode-v2.woff2" as="font" type="font/woff2" crossorigin>
+    <meta property="og:title" content="Unicode Tulu Keyboard – Type Tulu-Tigalari Online">
+    <meta property="og:description" content="On-screen keyboard for real Unicode Tulu-Tigalari. Copy the characters into other apps.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://convert2tulu.com/unicode">
+    <meta property="og:image" content="https://convert2tulu.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_IN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Unicode Tulu Keyboard">
+    <meta name="twitter:description" content="Type real Unicode Tulu-Tigalari and copy it anywhere.">
+    <meta name="twitter:image" content="https://convert2tulu.com/og-image.png">
+    <meta name="twitter:creator" content="@chandukaup">
+    <link rel="stylesheet" href="/css/common.css?v=1.05">
+</head>
+<body data-help="unicode">
+    <div id="header"></div>
+
+    <div class="container keyboard-page unicode-page">
+
+        <h1 class="tool-heading">Unicode Tulu Keyboard</h1>
+
+        <div class="keyboard-mode-switch">
+            <span class="caption">Keyboard</span>
+            <div class="seg" role="tablist" aria-label="Keyboard">
+                <a href="/tulukeyboard">Baravu</a>
+                <a href="/unicode" aria-current="page">Unicode</a>
+            </div>
+        </div>
+
+        <div class="info">
+            <span class="info-icon">💡</span>
+            <span>Tap the keys to type Unicode Tulu-Tigalari. Copy the text and paste it anywhere that has a Tulu font. The <a href="/tulukeyboard">Baravu keyboard</a> is unchanged.</span>
+        </div>
+
+        <div class="tulu-section">
+            <label class="tulu-label" for="tuluOutput">Unicode Tulu</label>
+            <div class="tulu-output-wrap">
+                <textarea id="tuluOutput" class="text-area large tulu-output unicode-output" rows="3"
+                    placeholder="Tap the keys below…" aria-readonly="true" autocomplete="off" autocorrect="off"
+                    spellcheck="false" inputmode="none"></textarea>
+            </div>
+            <p id="unicodeCodes" class="unicode-codes">Code points show up here.</p>
+            <p class="unicode-note">Tulu-Tigalari has no short e or o, and no digits of its own, so those letters are not on the keys and the number keys are 0–9. A virama at the end of a word stays a virama. A virama before another consonant is stored as the Tulu conjoiner so the font can draw a conjunct. Shown in Mallige Unicode.</p>
+        </div>
+
+        <div class="keyboard-section">
+            <tulu-unicode-keyboard id="unicodeKeyboard" target="#tuluOutput" persist="unicode-keyboard-text" layout="wide"></tulu-unicode-keyboard>
+        </div>
+
+        <div id="action-button-section"></div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="/js/components.js?v=1.04"></script>
+    <script>
+        document.getElementById('header').innerHTML = renderHeader();
+        document.getElementById('footer').innerHTML = renderFooter();
+        document.getElementById('action-button-section').innerHTML = renderButtonActions();
+        const fontItem = document.querySelector('#fontSelect');
+        if (fontItem) fontItem.closest('.styling-item').remove();
+        const fontSize = document.getElementById('fontSize');
+        if (fontSize) {
+            fontSize.value = '32';
+            document.getElementById('fontSizeValue').textContent = '32';
+        }
+    </script>
+
+    <script type="text/javascript" src="/js/watermark.js?v=1.01" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.04" charset="utf-8"></script>
+    <script src="/js/unicode/mapping.js?v=1.00"></script>
+    <script src="/js/unicode/converter.js?v=1.00"></script>
+    <script src="/js/unicode/keyboardLogic.js?v=1.00"></script>
+    <script src="/tulu-unicode-keyboard.js?v=1.00"></script>
+    <script>
+        const unicodeKeyboard = document.getElementById('unicodeKeyboard');
+        const unicodeCodes = document.getElementById('unicodeCodes');
+
+        function showUnicodeCodes() {
+            const text = unicodeKeyboard.text || '';
+            unicodeCodes.textContent = text
+                ? TuluUnicodeKeyboard.codePoints(text)
+                : 'Code points show up here.';
+        }
+
+        showUnicodeCodes();
+        unicodeKeyboard.addEventListener('change', showUnicodeCodes);
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+</body>
+</html>

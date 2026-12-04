@@ -42,6 +42,19 @@ function convertAndDisplay() {
     }
 
     tuluOutput.value = tuluText;
+
+    const unicodeOutput = document.getElementById('unicodeOutput');
+    if (unicodeOutput && typeof convertKannadaToTuluUnicode === 'function') {
+        unicodeOutput.value = convertKannadaToTuluUnicode(kannadaText);
+    }
+}
+
+function copyUnicodeText() {
+    const unicodeOutput = document.getElementById('unicodeOutput');
+    if (!unicodeOutput) return;
+    unicodeOutput.select();
+    document.execCommand('copy');
+    showToast('Unicode Tulu copied');
 }
 
 function applySplitter() {

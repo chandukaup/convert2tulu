@@ -1,0 +1,515 @@
+/*
+    <tulu-unicode-keyboard> — on-screen keyboard for Unicode Tulu-Tigalari.
+
+    The text is the characters themselves (U+11380–U+113FF), not a legacy font encoding.
+    Keys and the output use Mallige Unicode, which shapes conjuncts from the conjoiner.
+
+    Attributes:
+        labels        tulu | kannada | iast
+        label-switch  show | hide
+        layout        auto | wide | compact
+        target        CSS selector of the output box
+        persist       localStorage key
+ */
+const TuluUnicodeLogic = TuluUnicodeKeyboard;
+
+(() => {
+    if (customElements.get('tulu-unicode-keyboard')) return;
+
+    const FONT_STACK = "'Mallige Unicode', 'Noto Serif Tulu', serif";
+    const WIDE_LAYOUT_MIN_WIDTH = 600;
+
+    const STYLES = `
+        @font-face {
+            font-family: 'Mallige Unicode';
+            src: url('/assets/fonts/MalligeUnicode-v2.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        :host {
+            display: block;
+            max-width: var(--tk-max-width, 720px);
+            margin: 0 auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            color: var(--tk-key-color, #3C4043);
+            outline: none;
+        }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-bottom: var(--tk-gap, 6px); }
+        .tools { display: flex; gap: 6px; margin-left: auto; }
+        .group { display: flex; align-items: center; gap: 6px; }
+        .caption { font-size: 13px; opacity: 0.75; }
+        .seg { display: inline-flex; border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px); overflow: hidden; }
+        .seg button, .tool {
+            background: var(--tk-key-bg, #fff); color: var(--tk-key-color, #3C4043);
+            border: 0; padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer;
+        }
+        .tool { border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px); }
+        .seg button[aria-pressed="true"] { background: var(--tk-accent, #4DB6AC); color: #fff; }
+        .output {
+            min-height: 120px; max-height: 40vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+            padding: 12px; margin-bottom: var(--tk-gap, 6px);
+            background: var(--tk-output-bg, #fff); color: var(--tk-output-color, #222);
+            border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px);
+            font-family: ${FONT_STACK}; font-size: var(--tk-output-size, 28px); line-height: 1.7;
+        }
+        .keyboard {
+            --gap: var(--tk-gap, 6px);
+            --unit: calc((100% - 9 * var(--gap)) / 10);
+            position: relative;
+            background: var(--tk-bg, #F0F4F9); border-radius: calc(var(--tk-radius, 6px) + 4px);
+            padding: 6px 4px 8px; user-select: none; -webkit-user-select: none;
+        }
+        .row { display: flex; justify-content: center; gap: var(--gap); margin-top: 10px; }
+        .key {
+            position: relative; flex: 0 0 var(--unit); min-width: 0; height: var(--tk-key-size, 46px);
+            display: flex; align-items: center; justify-content: center; padding: 0;
+            background: var(--tk-key-bg, #fff); color: var(--tk-key-color, #3C4043);
+            border: 0; border-radius: var(--tk-radius, 6px);
+            box-shadow: 0 1px 0 var(--tk-key-shadow, rgba(0, 0, 0, 0.35));
+            font: inherit; font-size: calc(var(--tk-label-size, 22px) * 0.8); cursor: pointer;
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+            overflow: hidden;
+        }
+        .key:active { filter: brightness(0.88); }
+        .key.fn { background: var(--tk-fn-key-bg, #E4E7E9); font-size: 15px; }
+        .key.enter { background: var(--tk-enter-bg, #4DB6AC); color: var(--tk-enter-color, #fff); }
+        .key.w15 { flex-basis: calc(var(--unit) * 1.5 + var(--gap) * 0.5); }
+        .key.w3 { flex-basis: calc(var(--unit) * 3 + var(--gap) * 2); }
+        .key .tulu { font-family: ${FONT_STACK}; font-size: var(--tk-label-size, 22px); line-height: 1; }
+        .key .iast { font-size: calc(var(--tk-label-size, 22px) * 0.65); }
+        .preview {
+            position: absolute; z-index: 1; pointer-events: none;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--tk-key-bg, #fff); color: var(--tk-key-color, #3C4043);
+            border-radius: var(--tk-radius, 6px); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+        .preview .tulu { font-family: ${FONT_STACK}; font-size: calc(var(--tk-label-size, 22px) * 1.6); }
+        .vowels { display: flex; gap: 2px; }
+        .vowels .key {
+            background: transparent; box-shadow: none; height: calc(var(--tk-key-size, 46px) - 4px);
+            border-radius: var(--tk-radius, 6px);
+        }
+        .vowels .key[aria-pressed="true"] { background: var(--tk-key-bg, #fff); box-shadow: inset 0 -3px 0 var(--tk-accent, #4DB6AC); }
+        .vowels .key:hover { background: var(--tk-vowel-hover-bg, rgba(255, 255, 255, 0.25)); }
+        .compact .vowels { overflow-x: auto; scrollbar-width: none; }
+        .compact .vowels::-webkit-scrollbar { display: none; }
+        .compact .vowels .key { flex: 0 0 auto; min-width: 46px; padding: 0 4px; }
+        .wide .vowels { flex-wrap: wrap; }
+        .wide .vowels .key { flex: 0 0 calc((100% - 16px) / 9); }
+    `;
+
+    class UnicodeKeyboardElement extends HTMLElement {
+        static get observedAttributes() {
+            return ['labels', 'label-switch', 'layout', 'target'];
+        }
+
+        constructor() {
+            super();
+            this._text = '';
+            this._caretIndex = 0;
+            this._page = 'letters';
+            this._width = 0;
+            this.attachShadow({ mode: 'open' });
+            this.shadowRoot.innerHTML = `
+                <style>${STYLES}</style>
+                <div class="toolbar" part="toolbar"></div>
+                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Unicode Tulu text"></div>
+                <div class="keyboard" part="keyboard"></div>
+            `;
+            this._toolbar = this.shadowRoot.querySelector('.toolbar');
+            this._output = this.shadowRoot.querySelector('.output');
+            this._keyboard = this.shadowRoot.querySelector('.keyboard');
+            this.shadowRoot.addEventListener('click', event => this._onClick(event));
+            this.shadowRoot.addEventListener('mousedown', event => {
+                if (event.target.closest('button[data-action]')) event.preventDefault();
+            });
+            this._keyboard.addEventListener('pointerdown', event => this._showPreview(event));
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(type =>
+                this._keyboard.addEventListener(type, () => this._hidePreview()));
+            this._onKeydown = this._onKeydown.bind(this);
+            this._onTargetCaret = this._onTargetCaret.bind(this);
+            this._onTargetBeforeInput = event => event.preventDefault();
+            this._onTargetPaste = event => this._onPaste(event);
+            this.addEventListener('keydown', this._onKeydown);
+            this._resizeObserver = new ResizeObserver(entries => {
+                const width = entries[0].contentRect.width;
+                const wasWide = this._width >= WIDE_LAYOUT_MIN_WIDTH;
+                this._width = width;
+                if (wasWide !== width >= WIDE_LAYOUT_MIN_WIDTH) this._renderKeys();
+            });
+        }
+
+        connectedCallback() {
+            if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
+            this._resizeObserver.observe(this);
+            const key = this.getAttribute('persist');
+            if (key) {
+                try {
+                    const saved = localStorage.getItem(key);
+                    if (saved) {
+                        this._text = saved;
+                        this._caretIndex = saved.length;
+                    }
+                } catch {
+                    /* storage unavailable */
+                }
+            }
+            this._attachTarget();
+            this._applyFont();
+            this._render();
+            document.fonts.load(`28px "Mallige Unicode"`).then(() => this._renderKeys()).catch(() => {});
+        }
+
+        disconnectedCallback() {
+            this._resizeObserver.disconnect();
+            this._detachTargetListeners();
+        }
+
+        attributeChangedCallback(name) {
+            if (!this.isConnected) return;
+            if (name === 'target') this._attachTarget();
+            this._applyFont();
+            this._render();
+        }
+
+        get text() {
+            return this._text;
+        }
+
+        set text(value) {
+            this._setText(String(value ?? ''), String(value ?? '').length);
+        }
+
+        clear() {
+            this._setText('', 0);
+        }
+
+        get _labels() {
+            const labels = this.getAttribute('labels');
+            return ['tulu', 'kannada', 'iast'].includes(labels) ? labels : 'tulu';
+        }
+
+        get _layout() {
+            const layout = this.getAttribute('layout');
+            if (layout === 'wide' || layout === 'compact') return layout;
+            return this._width >= WIDE_LAYOUT_MIN_WIDTH ? 'wide' : 'compact';
+        }
+
+        _applyFont() {
+            this._output.style.fontFamily = FONT_STACK;
+            if (this._target) this._target.style.fontFamily = FONT_STACK;
+        }
+
+        _detachTargetListeners() {
+            if (!this._target) return;
+            this._target.removeEventListener('keydown', this._onKeydown);
+            this._target.removeEventListener('beforeinput', this._onTargetBeforeInput);
+            this._target.removeEventListener('paste', this._onTargetPaste);
+            ['click', 'keyup', 'select'].forEach(type =>
+                this._target.removeEventListener(type, this._onTargetCaret));
+        }
+
+        _attachTarget() {
+            this._detachTargetListeners();
+            const selector = this.getAttribute('target');
+            this._target = selector ? document.querySelector(selector) : null;
+            if (selector && !this._target) console.warn(`tulu-unicode-keyboard: no element matches target "${selector}"`);
+            if (this._target) {
+                this._target.addEventListener('keydown', this._onKeydown);
+                this._target.addEventListener('beforeinput', this._onTargetBeforeInput);
+                this._target.addEventListener('paste', this._onTargetPaste);
+                ['click', 'keyup', 'select'].forEach(type =>
+                    this._target.addEventListener(type, this._onTargetCaret));
+            }
+            this._output.hidden = Boolean(this._target);
+        }
+
+        _selection() {
+            const el = this._target;
+            if (el && 'selectionStart' in el) {
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                if (document.activeElement === el || start !== end) {
+                    return { start, end };
+                }
+            }
+            const caret = Math.min(this._caretIndex, this._text.length);
+            return { start: caret, end: caret };
+        }
+
+        _onTargetCaret() {
+            if (!this._target || !('selectionStart' in this._target)) return;
+            this._caretIndex = this._target.selectionStart;
+            this._renderKeys();
+        }
+
+        _onPaste(event) {
+            event.preventDefault();
+            const raw = event.clipboardData ? event.clipboardData.getData('text') : '';
+            if (!raw || typeof convertKannadaToTuluUnicode !== 'function') return;
+            const converted = TuluUnicodeLogic.joinConjuncts(convertKannadaToTuluUnicode(raw));
+            const sel = this._selection();
+            const cleared = sel.start === sel.end
+                ? { text: this._text, caret: TuluUnicodeLogic.clampIndex(this._text, sel.start) }
+                : TuluUnicodeLogic.deleteRange(this._text, sel.start, sel.end);
+            const next = TuluUnicodeLogic.insertAt(cleared.text, cleared.caret, converted);
+            this._setText(next.text, next.caret);
+        }
+
+        _setText(text, caret) {
+            this._text = text;
+            this._caretIndex = caret;
+            const key = this.getAttribute('persist');
+            if (key) {
+                try {
+                    localStorage.setItem(key, text);
+                } catch {
+                    /* storage unavailable */
+                }
+            }
+            this._render();
+            this.dispatchEvent(new CustomEvent('change', {
+                bubbles: true,
+                composed: true,
+                detail: { text, codePoints: TuluUnicodeLogic.codePoints(text) }
+            }));
+        }
+
+        _edit(change) {
+            const sel = this._selection();
+            const result = change(this._text, sel.start, sel.end);
+            if (!result || result.text === this._text) {
+                this._restoreCaret(result ? result.caret : sel.start);
+                return;
+            }
+            this._setText(result.text, result.caret);
+        }
+
+        _restoreCaret(offset) {
+            const el = this._target;
+            if (!el) return;
+            const place = () => {
+                try {
+                    el.setSelectionRange(offset, offset);
+                } catch {
+                    /* not focusable yet */
+                }
+                if (offset >= el.value.length) el.scrollTop = el.scrollHeight;
+            };
+            if (document.activeElement !== el) el.focus({ preventScroll: true });
+            place();
+            requestAnimationFrame(place);
+        }
+
+        _onClick(event) {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+            const K = TuluUnicodeLogic;
+            const { action } = button.dataset;
+            const value = button.dataset.value || '';
+            switch (action) {
+                case 'consonant':
+                    this._edit((text, start, end) => K.addConsonantAt(text, start, end, value));
+                    break;
+                case 'add':
+                    this._edit((text, start, end) => {
+                        const cleared = start === end ? { text, caret: K.clampIndex(text, start) } : K.deleteRange(text, start, end);
+                        return K.insertAt(cleared.text, cleared.caret, value);
+                    });
+                    break;
+                case 'sign':
+                    this._edit((text, start, end) => {
+                        const base = start === end ? { text, caret: K.clampIndex(text, start) } : K.deleteRange(text, start, end);
+                        return K.setSignAt(base.text, base.caret, value);
+                    });
+                    break;
+                case 'backspace':
+                    this._edit((text, start, end) => start === end
+                        ? K.deleteBefore(text, start)
+                        : K.deleteRange(text, start, end));
+                    break;
+                case 'page':
+                    this._page = this._page === 'letters' ? 'numbers' : 'letters';
+                    this._renderKeys();
+                    break;
+                case 'labels':
+                    this.setAttribute('labels', value);
+                    break;
+                case 'copy':
+                    navigator.clipboard.writeText(this._text).catch(() => console.warn('tulu-unicode-keyboard: copy failed'));
+                    break;
+                case 'clear':
+                    if (this._text && confirm('Clear all text?')) this.clear();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        _onKeydown(event) {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const K = TuluUnicodeLogic;
+            if (event.key === 'Backspace') {
+                event.preventDefault();
+                this._edit((text, start, end) => start === end ? K.deleteBefore(text, start) : K.deleteRange(text, start, end));
+                return;
+            }
+            if (event.key === ' ') {
+                event.preventDefault();
+                this._edit((text, start, end) => {
+                    const cleared = start === end ? { text, caret: K.clampIndex(text, start) } : K.deleteRange(text, start, end);
+                    return K.insertAt(cleared.text, cleared.caret, ' ');
+                });
+                return;
+            }
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                this._edit((text, start, end) => {
+                    const cleared = start === end ? { text, caret: K.clampIndex(text, start) } : K.deleteRange(text, start, end);
+                    return K.insertAt(cleared.text, cleared.caret, '\n');
+                });
+                return;
+            }
+            const nav = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+            if (nav.includes(event.key)) {
+                queueMicrotask(() => this._onTargetCaret());
+                return;
+            }
+            if (event.target === this._target && event.key.length === 1) event.preventDefault();
+        }
+
+        _render() {
+            const output = this._target || this._output;
+            if ('value' in output) {
+                output.value = this._text;
+                this._restoreCaret(this._caretIndex);
+            } else {
+                output.textContent = this._text;
+            }
+            this._renderToolbar();
+            this._renderKeys();
+        }
+
+        _renderToolbar() {
+            const current = this._labels;
+            const options = [['tulu', 'Tulu'], ['kannada', 'ಕನ್ನಡ'], ['iast', 'IAST']];
+            const keysSwitch = this.getAttribute('label-switch') === 'hide' ? '' : `
+                <div class="group">
+                    <span class="caption">Key labels:</span>
+                    <div class="seg" role="group" aria-label="Key labels">
+                        ${options.map(([value, text]) => `<button type="button" data-action="labels" data-value="${value}" aria-pressed="${current === value}">${text}</button>`).join('')}
+                    </div>
+                </div>`;
+            const copy = this._target ? '' : '<button type="button" class="tool" data-action="copy">Copy</button>';
+            this._toolbar.innerHTML = `${keysSwitch}<div class="tools">${copy}<button type="button" class="tool" data-action="clear">Clear</button></div>`;
+        }
+
+        _label(kannada, tulu) {
+            if (this._labels === 'kannada') return `<span>${escapeHtml(kannada)}</span>`;
+            if (this._labels === 'iast') return `<span class="iast">${escapeHtml(TuluUnicodeLogic.toIast(kannada) || kannada)}</span>`;
+            return `<span class="tulu">${escapeHtml(tulu)}</span>`;
+        }
+
+        _key(opts) {
+            const classes = ['key', opts.fn ? 'fn' : 'char', opts.width || ''].filter(Boolean).join(' ');
+            const pressed = opts.active === undefined ? '' : ` aria-pressed="${opts.active}"`;
+            const inner = opts.label
+                ? `<span class="fn">${escapeHtml(opts.label)}</span>`
+                : this._label(opts.kannada || '', opts.tulu || opts.value || '');
+            let ariaText = opts.ariaLabel || TuluUnicodeLogic.toIast(opts.kannada || '') || opts.kannada || opts.label || '';
+            if (!opts.ariaLabel && opts.action === 'sign' && opts.value === TuluUnicodeLogic.VIRAMA) {
+                ariaText = (ariaText ? ariaText + ' ' : '') + 'virama';
+            }
+            const aria = escapeHtml(ariaText);
+            return `<button type="button" part="key" class="${classes}" data-action="${opts.action}" data-value="${escapeAttr(opts.value || '')}" aria-label="${aria}"${pressed}>${inner}</button>`;
+        }
+
+        _renderKeys() {
+            const K = TuluUnicodeLogic;
+            const sel = this._selection();
+            const caret = sel.start;
+            const row = keys => `<div class="row">${keys.join('')}</div>`;
+            const add = item => this._key({ action: 'add', value: item.tulu, tulu: item.tulu, kannada: item.kannada });
+            const consonant = kannada => {
+                const key = K.letterKey(kannada);
+                return this._key(key);
+            };
+
+            const vowelRow = K.vowelRow(this._text, caret).map(item => this._key(item));
+            const splitter = this._key({ action: 'add', value: K.ZWNJ, label: 'split', ariaLabel: 'Splitter', fn: true, width: 'w15' });
+            const backspace = this._key({ action: 'backspace', label: '⌫', ariaLabel: 'Backspace', fn: true, width: 'w15' });
+
+            let rows = `<div class="vowels" part="vowel-row">${vowelRow.join('')}</div>`;
+            if (this._page === 'letters') {
+                K.CONSONANT_ROWS.forEach(line => {
+                    rows += row(line.map(consonant));
+                });
+                rows += row(K.CONSONANTS_EXTRA.map(consonant));
+                rows += row([
+                    splitter,
+                    ...K.CONSONANTS_LAST.map(consonant),
+                    this._key({ action: 'add', value: K.ANUSVARA, tulu: '\u25CC' + K.ANUSVARA, kannada: 'ಂ' }),
+                    this._key({ action: 'add', value: K.VISARGA, tulu: '\u25CC' + K.VISARGA, kannada: 'ಃ' }),
+                    backspace
+                ]);
+            } else {
+                const marks = K.PUNCTUATION.filter(item => item.tulu !== '.' && item.tulu !== ',');
+                rows += row(K.DIGITS.map(digit => this._key({ action: 'add', value: digit, tulu: digit, kannada: digit })));
+                rows += row(marks.map(add));
+                rows += row([
+                    splitter,
+                    this._key({ action: 'add', value: K.ANUSVARA, tulu: '\u25CC' + K.ANUSVARA, kannada: 'ಂ' }),
+                    this._key({ action: 'add', value: K.VISARGA, tulu: '\u25CC' + K.VISARGA, kannada: 'ಃ' }),
+                    backspace
+                ]);
+            }
+            const pageKey = this._page === 'letters'
+                ? this._key({ action: 'page', label: '123', ariaLabel: 'Numbers and punctuation', fn: true, width: 'w15' })
+                : this._key({ action: 'page', tulu: K.MAP['ಕ'] + K.MAP['ಖ'], kannada: 'ಕಖ', ariaLabel: 'Letters', fn: true, width: 'w15' });
+            rows += row([
+                pageKey,
+                ...K.PHRASES.map(item => this._key({ action: 'add', value: item.tulu, tulu: item.tulu, kannada: item.kannada })),
+                this._key({ action: 'add', value: ',', tulu: ',', kannada: ',' }),
+                this._key({ action: 'add', value: ' ', label: 'space', ariaLabel: 'Space', width: 'w3' }),
+                this._key({ action: 'add', value: '.', tulu: '.', kannada: '.' }),
+                this._key({ action: 'add', value: '\n', label: '↵', ariaLabel: 'New line', fn: true, width: 'w15 enter' })
+            ]);
+
+            this._keyboard.className = `keyboard ${this._layout}`;
+            this._keyboard.innerHTML = rows;
+        }
+
+        _showPreview(event) {
+            const button = event.target.closest('.row .key.char');
+            if (!button) return;
+            this._hidePreview();
+            const preview = document.createElement('div');
+            preview.className = 'preview';
+            preview.innerHTML = button.innerHTML;
+            const width = button.offsetWidth * 1.4;
+            const height = button.offsetHeight * 1.3;
+            preview.style.width = `${width}px`;
+            preview.style.height = `${height}px`;
+            preview.style.left = `${button.offsetLeft - (width - button.offsetWidth) / 2}px`;
+            preview.style.top = `${button.offsetTop - height - 4}px`;
+            this._keyboard.appendChild(preview);
+            this._preview = preview;
+        }
+
+        _hidePreview() {
+            if (this._preview) this._preview.remove();
+            this._preview = null;
+        }
+    }
+
+    function escapeHtml(text) {
+        return String(text).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+    }
+
+    function escapeAttr(text) {
+        return escapeHtml(text).replace(/\n/g, '&#10;');
+    }
+
+    customElements.define('tulu-unicode-keyboard', UnicodeKeyboardElement);
+})();

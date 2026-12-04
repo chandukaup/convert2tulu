@@ -27,7 +27,7 @@
     <meta name="twitter:image" content="https://convert2tulu.com/og-image.png">
     <meta name="twitter:creator" content="@chandukaup">
 
-    <link rel="stylesheet" href="/css/common.css?v=1.04">
+    <link rel="stylesheet" href="/css/common.css?v=1.05">
 </head>
 <body>
     <!-- Header -->
@@ -78,6 +78,13 @@
                     <a href="/tulukeyboard" class="card-btn">Open →</a>
                 </div>
 
+                <div class="card fresh">
+                    <div class="card-icon">🔤</div>
+                    <h3 class="card-title">Unicode Keyboard</h3>
+                    <p class="card-description">Type real Unicode Tulu-Tigalari and copy it into other apps.</p>
+                    <a href="/unicode" class="card-btn">Open →</a>
+                </div>
+
                 <!-- Standard Converter -->
                 <div class="card">
                     <div class="card-icon">📝</div>
@@ -117,7 +124,7 @@
             <ol>
                 <li>Open the <a href="/converter">Standard Converter</a> for a side-by-side view, or the <a href="/tulukeyboard">Tulu Keyboard</a> if you do not have a Kannada keyboard.</li>
                 <li>Type in Kannada (Gboard or Google Input Tools work well), or tap the on-screen keys.</li>
-                <li>The page shows the same words in Tulu script using a Baravu font. The <a href="/converter-original">original converter</a> uses the Tulu Sri font instead.</li>
+                <li>The page shows the same words in Tulu script using a Baravu font. The <a href="/converter-original">original converter</a> uses the Tulu Sri font instead. The <a href="/unicode">Unicode keyboard</a> types real Tulu-Tigalari characters you can paste elsewhere, and the <a href="/converter">standard converter</a> can show that Unicode alongside the Baravu text.</li>
                 <li>Copy the text, or download it as an image. The <a href="/poster">Poster Maker</a> can add photos, shapes, and curved Tulu text, then save a PNG or JPG.</li>
             </ol>
 
@@ -125,9 +132,9 @@
             <h3>Is this a Kannada to Tulu translator?</h3>
             <p>No. It only changes the script. The words stay the same.</p>
             <h3>Do I need to install a Tulu font?</h3>
-            <p>Not to use this website. Fonts are loaded in the page. To paste the output into Word or a design app, install a Baravu font from <a href="https://www.jaitulunad.in/" target="_blank" rel="noopener">Jai Tulunad</a> and follow their licence.</p>
+            <p>Not to use this website. Fonts are loaded in the page. To paste Baravu output into Word or a design app, install a Baravu font from <a href="https://www.jaitulunad.in/" target="_blank" rel="noopener">Jai Tulunad</a> and follow their licence. Unicode Tulu from the <a href="/unicode">Unicode keyboard</a> needs a Tulu-Tigalari font, such as Mallige Unicode.</p>
             <h3>How do I use the Tulu Keyboard?</h3>
-            <p>Open the <a href="/tulukeyboard">Tulu Keyboard</a> and tap the on-screen keys. You do not need a Kannada keyboard. Key labels can be shown in Tulu script, Kannada, or IAST. It can also be embedded on another site; see the <a href="https://github.com/chandukaup/convert2tulu" target="_blank" rel="noopener">GitHub README</a>.</p>
+            <p>Open the <a href="/tulukeyboard">Tulu Keyboard</a> and tap the on-screen keys. You do not need a Kannada keyboard. Key labels can be shown in Tulu script, Kannada, or IAST. It can also be embedded on another site; see the <a href="https://github.com/chandukaup/convert2tulu" target="_blank" rel="noopener">GitHub README</a>. The <a href="/unicode">Unicode keyboard</a> types the real Tulu-Tigalari letters instead of the Baravu font encoding.</p>
             <h3>How do I make a poster?</h3>
             <p>Open the <a href="/poster">Poster Maker</a> to place Tulu script, photos, and shapes, including text along a curve. The Tulu keyboard is built in. Download the finished poster as a PNG or JPG.</p>
             <h3>Who made this, and is the code open?</h3>
@@ -139,13 +146,13 @@
     <div id="footer"></div>
 
     <!-- js for components -->
-    <script src="/js/components.js?v=1.03"></script>
+    <script src="/js/components.js?v=1.04"></script>
     <script>
         document.getElementById('header').innerHTML = renderHeader();
         document.getElementById('footer').innerHTML = renderFooter();
     </script>
 
-    <script type="text/javascript" src="/js/common.js?v=1.03" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.04" charset="utf-8"></script>
 
     <script type="application/ld+json">
         {
@@ -197,7 +204,7 @@
                     "name": "Do I need to install a Tulu font?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Not to use this website. Fonts are loaded in the page. To paste the output into Word or a design app, install a Baravu font from Jai Tulunad and follow their licence."
+                        "text": "Not to use this website. Fonts are loaded in the page. To paste Baravu output into Word or a design app, install a Baravu font from Jai Tulunad and follow their licence. Unicode Tulu needs a Tulu-Tigalari font, such as Mallige Unicode."
                     }
                 },
                 {
@@ -205,7 +212,7 @@
                     "name": "How do I use the Tulu Keyboard?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Open the Tulu Keyboard and tap the on-screen keys. You do not need a Kannada keyboard. Key labels can be shown in Tulu script, Kannada, or IAST. It can also be embedded on another site; see the GitHub README."
+                        "text": "Open the Tulu Keyboard and tap the on-screen keys. You do not need a Kannada keyboard. Key labels can be shown in Tulu script, Kannada, or IAST. The Unicode keyboard types real Tulu-Tigalari characters instead of the Baravu font encoding."
                     }
                 },
                 {

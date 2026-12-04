@@ -50,7 +50,8 @@ function renderFooter() {
             <br>
             <p>
                 Baravu Fonts : Credits - <a href="https://www.jaitulunad.in/"  target="_blank" rel="noopener"> Jai Tulunad </a> <br/>
-                Tulusri Font : Credits - <a href="https://www.thetulufont.in/"  target="_blank" rel="noopener"/> The Tulu Font </a>
+                Tulusri Font : Credits - <a href="https://www.thetulufont.in/"  target="_blank" rel="noopener"/> The Tulu Font </a> <br/>
+                Mallige Unicode : Credits - <a href="https://github.com/TantryTuluFonts/Mallige_unicode" target="_blank" rel="noopener">Prahlad Prasad Tantry</a>, SIL Open Font License
             </p>
         </div>
     `;
