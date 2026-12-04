@@ -72,3 +72,12 @@ const KANNADA_TO_TULU_UNICODE = {
     '\u0CE2': '\u{113BF}',
     '\u0CE3': '\u{113C0}'
 };
+
+// Keyboard order. The converter uses the same set when a virama sits between consonants.
+const KANNADA_TULU_CONSONANTS = [
+    '\u0C95', '\u0C96', '\u0C97', '\u0C98', '\u0C99', '\u0C9A', '\u0C9B', '\u0C9C', '\u0C9D', '\u0C9E',
+    '\u0C9F', '\u0CA0', '\u0CA1', '\u0CA2', '\u0CA3', '\u0CA4', '\u0CA5', '\u0CA6', '\u0CA7', '\u0CA8',
+    '\u0CAA', '\u0CAB', '\u0CAC', '\u0CAD', '\u0CAE', '\u0CAF', '\u0CB0', '\u0CB2', '\u0CB5', '\u0CB6',
+    '\u0CB7', '\u0CB8', '\u0CB9', '\u0CB3',
+    '\u0CB1', '\u0CDE'
+];

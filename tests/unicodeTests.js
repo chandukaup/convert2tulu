@@ -37,7 +37,17 @@ function typeConsonants(kannadaChars, signs) {
 
 // Direct map samples from the Unicode name-stem table.
 assert(convertKannadaToTuluUnicode('ತುಳು') === '𑎡𑎻𑎳𑎻', 'ತುಳು maps to TA U LLA U', cps(convertKannadaToTuluUnicode('ತುಳು')));
-assert(convertKannadaToTuluUnicode('ಕನ್ನಡ') === '𑎒𑎥𑏎𑎥𑎞', 'ಕನ್ನಡ keeps virama U+113CE', cps(convertKannadaToTuluUnicode('ಕನ್ನಡ')));
+assert(convertKannadaToTuluUnicode('ಕನ್ನಡ') === '𑎒𑎥𑏐𑎥𑎞', 'ಕನ್ನಡ joins with the conjoiner', cps(convertKannadaToTuluUnicode('ಕನ್ನಡ')));
+assert(
+    convertKannadaToTuluUnicode('ಕ್ ನ') === '\u{11392}\u{113CE} \u{113A5}',
+    'virama before a space stays a virama',
+    cps(convertKannadaToTuluUnicode('ಕ್ ನ'))
+);
+assert(
+    convertKannadaToTuluUnicode('ಕ್.') === '\u{11392}\u{113CE}.',
+    'virama before punctuation stays a virama',
+    cps(convertKannadaToTuluUnicode('ಕ್.'))
+);
 assert(convertKannadaToTuluUnicode('ಆನೆ') === '𑎁𑎥ೆ', 'short vowel sign e is left unchanged', cps(convertKannadaToTuluUnicode('ಆನೆ')));
 assert(
     convertKannadaToTuluUnicode('ತುಳುನಾಡ್') === '𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑏎',
@@ -133,11 +143,9 @@ assert(K.DIGITS.join('') === '1234567890', 'digits are ASCII');
 assert(K.VOWELS.includes('ಏ') && K.SIGNS.includes('ೇ'), 'EE is present');
 assert(K.CONSONANTS_EXTRA.includes('ಱ') && K.CONSONANTS_EXTRA.includes('ೞ'), 'RRA and LLLA are keys');
 
-// Paste path: strict map, then join conjuncts. Final virama stays.
-const pasted = K.joinConjuncts(convertKannadaToTuluUnicode('ಕನ್ನಡ'));
-assert(pasted === '𑎒𑎥𑏐𑎥𑎞', 'pasted ಕನ್ನಡ joins with the conjoiner', cps(pasted));
-const finalHalant = K.joinConjuncts(convertKannadaToTuluUnicode('ತುಳುನಾಡ್'));
-assert(finalHalant.endsWith(K.VIRAMA), 'pasted final halant stays virama', cps(finalHalant));
+assert(K.joinConjuncts(convertKannadaToTuluUnicode('ಕನ್ನಡ')) === convertKannadaToTuluUnicode('ಕನ್ನಡ'), 'keyboard and converter share the conjoiner rule');
+assert(K.toKannada('\u{113CE}') === '\u0CCD' && K.toKannada('\u{113D0}') === '\u0CCD', 'virama and conjoiner both map back to Kannada virama');
+assert(!K.VOWELS.some(v => v.includes('\u200D')) && !K.SIGNS.some(v => v.includes('\u200D')), 'Baravu-only vowels are not keys');
 
 // Splitter blocks the conjunct: virama + ZWNJ + consonant.
 text = '';

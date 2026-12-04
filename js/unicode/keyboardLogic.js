@@ -21,16 +21,14 @@ const TuluUnicodeKeyboard = (() => {
     const DANDA = '\u{113D4}';
     const DOUBLE_DANDA = '\u{113D5}';
 
-    // Same consonant order as the Baravu keyboard, which leaves ಱ and ೞ off
-    // because those Baravu fonts have no glyphs for them.
+    // Same order as KANNADA_TULU_CONSONANTS. ಱ and ೞ sit on their own row.
     const CONSONANT_ROWS = [
-        ['\u0C95', '\u0C96', '\u0C97', '\u0C98', '\u0C99', '\u0C9A', '\u0C9B', '\u0C9C', '\u0C9D', '\u0C9E'],
-        ['\u0C9F', '\u0CA0', '\u0CA1', '\u0CA2', '\u0CA3', '\u0CA4', '\u0CA5', '\u0CA6', '\u0CA7', '\u0CA8'],
-        ['\u0CAA', '\u0CAB', '\u0CAC', '\u0CAD', '\u0CAE', '\u0CAF', '\u0CB0', '\u0CB2', '\u0CB5', '\u0CB6']
+        KANNADA_TULU_CONSONANTS.slice(0, 10),
+        KANNADA_TULU_CONSONANTS.slice(10, 20),
+        KANNADA_TULU_CONSONANTS.slice(20, 30)
     ];
-    const CONSONANTS_LAST = ['\u0CB7', '\u0CB8', '\u0CB9', '\u0CB3'];
-    // ಱ (RRA) and ೞ (Kannada LETTER FA, the ḻ / LLLA used for Tulu).
-    const CONSONANTS_EXTRA = ['\u0CB1', '\u0CDE'];
+    const CONSONANTS_LAST = KANNADA_TULU_CONSONANTS.slice(30, 34);
+    const CONSONANTS_EXTRA = KANNADA_TULU_CONSONANTS.slice(34);
 
     // No short e/o: ಎ ಒ ೆ ೊ are not encoded in Tulu-Tigalari.
     const VOWELS = [
@@ -172,19 +170,8 @@ const TuluUnicodeKeyboard = (() => {
         return deleteRange(text, prev.start, caret);
     }
 
-    /**
-     * After a direct map, a virama sitting between two consonants becomes the
-     * conjoiner so the font can draw a conjunct. A final virama is left alone.
-     * Used when pasting Kannada into the keyboard, not by the side-by-side converter.
-     */
     function joinConjuncts(tulu) {
-        const chars = Array.from(tulu);
-        for (let i = 1; i < chars.length - 1; i++) {
-            if (chars[i] === VIRAMA && CONSONANT_SET.has(chars[i - 1]) && CONSONANT_SET.has(chars[i + 1])) {
-                chars[i] = CONJOINER;
-            }
-        }
-        return chars.join('');
+        return joinTuluConjuncts(tulu);
     }
 
     function vowelRow(text, index) {

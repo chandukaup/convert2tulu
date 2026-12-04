@@ -22,12 +22,12 @@ this only in desktop.
 - The text is Kannada behind the scenes, shown with a Baravu font. It is not Unicode Tulu.
 
 ### Unicode Tulu Keyboard
-- A separate keyboard at `/unicode` that types real Tulu-Tigalari characters (U+11380–U+113FF). Copy them into any app that has a Tulu-Tigalari font.
-- The Baravu keyboard and the existing converters are unchanged.
+- A separate keyboard at `/tulukeyboard-unicode` that types real Tulu-Tigalari characters (U+11380–U+113FF). Copy them into any app that has a Tulu-Tigalari font. `/unicode` redirects there.
+- The Baravu keyboard is unchanged.
 - Short e and o are not keys: the Unicode block only has EE and OO. Digits are ASCII 0–9.
-- A word-final virama stays U+113CE. A virama followed by another consonant is stored as the conjoiner (U+113D0) so the font can draw a conjunct.
+- The Baravu-only vowels `oA` (open e), `OA` (long open e) and `XAuAX` (short u) have no Tulu-Tigalari code point, so they are not keys.
+- A word-final virama stays U+113CE. A virama followed by another consonant is stored as the conjoiner (U+113D0) so the font can draw a conjunct. The standard converter’s Unicode box uses that same rule.
 - The page self-hosts Mallige Unicode (OFL). Noto Serif Tulu is not published on Google Fonts.
-- The standard converter also shows a direct Unicode mapping. That box keeps a Kannada virama as U+113CE and does not build conjuncts.
 
 All converters allow you to download the converted text as an image. You can customize the font color, weight, and size, as well as the background color. Additionally, you can upload your own background image before downloading.
 

@@ -67,7 +67,7 @@
                 <button type="button" class="section-btn" onclick="copyUnicodeText()">Copy Unicode</button>
             </div>
             <textarea id="unicodeOutput" class="text-area large unicode-output" readonly placeholder="Unicode Tulu will appear here..."></textarea>
-            <p class="unicode-note">A direct character map. A Kannada virama stays Tulu virama (U+113CE), so it does not join into a conjunct. Short ಎ/ಒ and Kannada digits have no Tulu letter and stay as they are. For conjuncts, use the <a href="/unicode">Unicode keyboard</a>.</p>
+            <p class="unicode-note">Same joining rule as the <a href="/tulukeyboard-unicode">Unicode keyboard</a>: a virama between consonants becomes the Tulu conjoiner (U+113D0), and a virama anywhere else stays U+113CE. Short ಎ/ಒ and Kannada digits have no Tulu letter and stay as they are.</p>
         </div>
 
         <div id="action-button-section"></div>
@@ -95,9 +95,9 @@
 
     <!-- js for application -->
     <script type="text/javascript" src="/js/watermark.js?v=1.01" charset="utf-8"></script>
-    <script type="text/javascript" src="/js/common.js?v=1.04" charset="utf-8"></script>
-    <script src="/js/unicode/mapping.js?v=1.00"></script>
-    <script src="/js/unicode/converter.js?v=1.00"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.05" charset="utf-8"></script>
+    <script src="/js/unicode/mapping.js?v=1.01"></script>
+    <script src="/js/unicode/converter.js?v=1.01"></script>
     <script type="text/javascript" src="/js/appConverter.js?v=1.03" charset="utf-8"></script>
 
     <!-- for download image -->

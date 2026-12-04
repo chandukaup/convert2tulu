@@ -69,7 +69,19 @@
 
 [[redirects]]
   from = "https://convert2tulu.netlify.app/unicode.html"
-  to = "https://convert2tulu.com/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://convert2tulu.netlify.app/tulukeyboard-unicode.html"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
   status = 301
   force = true
 
@@ -119,7 +131,19 @@
 
 [[redirects]]
   from = "http://convert2tulu.netlify.app/unicode.html"
-  to = "https://convert2tulu.com/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://convert2tulu.netlify.app/tulukeyboard-unicode.html"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
   status = 301
   force = true
 
@@ -169,7 +193,19 @@
 
 [[redirects]]
   from = "https://www.convert2tulu.com/unicode.html"
-  to = "https://convert2tulu.com/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.convert2tulu.com/tulukeyboard-unicode.html"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
   status = 301
   force = true
 
@@ -219,7 +255,19 @@
 
 [[redirects]]
   from = "http://www.convert2tulu.com/unicode.html"
-  to = "https://convert2tulu.com/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/unicode"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.convert2tulu.com/tulukeyboard-unicode.html"
+  to = "https://convert2tulu.com/tulukeyboard-unicode"
   status = 301
   force = true
 
@@ -278,7 +326,19 @@
   force = true
 
 [[redirects]]
+  from = "/tulukeyboard-unicode.html"
+  to = "/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/unicode.html"
-  to = "/unicode"
+  to = "/tulukeyboard-unicode"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/unicode"
+  to = "/tulukeyboard-unicode"
   status = 301
   force = true
