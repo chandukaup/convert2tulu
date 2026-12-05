@@ -175,6 +175,24 @@ function testTapSequences() {
             steps: [tap.text('೧'), tap.text('೨')],
             kannada: '೧೨',
             baravu: '12'
+        },
+        {
+            name: 'Independent au',
+            steps: [tap.vowel('ಔ')],
+            kannada: 'ಔ',
+            baravu: 'AY'
+        },
+        {
+            name: 'Au sign on ka',
+            steps: [tap.consonant('ಕ'), tap.sign('ೌ')],
+            kannada: 'ಕೌ',
+            baravu: 'EkY'
+        },
+        {
+            name: 'Backspace removes au sign and leaves the consonant',
+            steps: [tap.consonant('ಕ'), tap.sign('ೌ'), tap.backspace()],
+            kannada: 'ಕ',
+            baravu: 'k'
         }
     ];
 
@@ -331,6 +349,20 @@ function testDeleteBaravuCharBefore() {
         'Range deletion removes selected Baravu word',
         JSON.stringify(rangeDel)
     );
+
+    const auSign = L.deleteBaravuCharBefore('ಕೌ', convertKannadaToASCII('ಕೌ').length, convertKannadaToASCII);
+    TestRunner.assert(
+        auSign.text === 'ಕ' && convertKannadaToASCII(auSign.text) === 'k',
+        'Backspace at end of ಕೌ removes the au sign',
+        JSON.stringify(auSign)
+    );
+
+    const auLetter = L.deleteBaravuCharBefore('ಔ', convertKannadaToASCII('ಔ').length, convertKannadaToASCII);
+    TestRunner.assert(
+        auLetter.text === '' && auLetter.caret === 0,
+        'Backspace removes independent au in one step',
+        JSON.stringify(auLetter)
+    );
 }
 
 function testDeleteBeforeIndex() {
@@ -375,6 +407,26 @@ function testBaravuCaretMapping() {
         midSentence === 4,
         'Caret at end of first word ಕರ್ನ inside a sentence maps to end of ಕರ್ನ',
         `mapped ${midSentence}, expected 4`
+    );
+
+    const au = 'ಕೌ';
+    const auBaravu = convertKannadaToASCII(au);
+    TestRunner.assert(
+        auBaravu === 'EkY',
+        'ಕೌ measures as EkY',
+        auBaravu
+    );
+    const auEnd = L.baravuOffsetToKannadaIndex(au, auBaravu.length, convertKannadaToASCII);
+    TestRunner.assert(
+        auEnd === au.length,
+        'Caret at end of ಕೌ maps to end of the Kannada syllable',
+        `offset ${auBaravu.length}, mapped ${auEnd}, kannada length ${au.length}`
+    );
+    const auLetterEnd = L.baravuOffsetToKannadaIndex('ಔಷಧ', convertKannadaToASCII('ಔಷಧ').length, convertKannadaToASCII);
+    TestRunner.assert(
+        auLetterEnd === 'ಔಷಧ'.length && convertKannadaToASCII('ಔಷಧ') === 'AYxD',
+        'Caret at end of ಔಷಧ maps across AY',
+        `mapped ${auLetterEnd}, baravu ${convertKannadaToASCII('ಔಷಧ')}`
     );
 
     t = L.addTextAt(t, at, 'ಾ').text;

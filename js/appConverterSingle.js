@@ -177,10 +177,12 @@ function applyVowelFix(word) {
 
     return word.replace(REGEX, (match, cluster, vowel) => {
 
-        // 1. PRE-POSITIONED vowels (e, E, ee, o, O kinds)
+        // 1. PRE-POSITIONED vowels (e, E, ee, o, O, au)
+        // Composite signs (ೊ, ೋ, ೌ) also keep a mark after the cluster.
         if (vowel in KB_PRE_POSITIONED_VOWELS) {
             const ascii = KB_PRE_POSITIONED_VOWELS[vowel];
-            return applyPreVowel(cluster, ascii, vowel);
+            const suffix = KB_COMPOSITE_VOWEL_SUFFIXES[vowel] || '';
+            return applyPreVowel(cluster, ascii) + suffix;
         }
 
         // 2. SUFFIX vowels (ಾ,ಿ,ೀ,...)
