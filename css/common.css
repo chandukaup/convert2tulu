@@ -380,6 +380,97 @@ body {
     border-bottom-style: solid;
 }
 
+.anchored-section,
+.anchor-alias {
+    scroll-margin-top: var(--section-anchor-offset, 16px);
+}
+
+.anchored-section {
+    position: relative;
+}
+
+.anchor-alias {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.about-tulu h2.anchored-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.anchored-heading-text {
+    min-width: 0;
+}
+
+.heading-anchor-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.about-tulu a.heading-anchor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    line-height: 0;
+    opacity: 0.8;
+    flex-shrink: 0;
+}
+
+.about-tulu a.heading-anchor:hover,
+.about-tulu a.heading-anchor:focus-visible {
+    opacity: 1;
+    color: var(--accent-color);
+    background: var(--button-bg);
+    border-color: var(--border-color);
+    border-bottom-style: solid;
+}
+
+.about-tulu a.heading-anchor:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.heading-anchor-icon {
+    display: block;
+}
+
+.heading-anchor-status {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--accent-color);
+    white-space: nowrap;
+}
+
+.heading-anchor-status:empty {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .about-tulu a.heading-anchor {
+        width: 36px;
+        height: 36px;
+    }
+}
+
 .about-tulu [lang="kn"] {
     font-family: "Noto Sans Kannada", "Nirmala UI", "Kannada MN", sans-serif;
     color: var(--text-primary);
