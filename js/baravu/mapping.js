@@ -22,7 +22,7 @@ const KB_INDEPENDENT_VOWELS_MAPPING = {
     'ಐ': 'eeA',
     'ಒ': 'eAa',
     'ಓ': 'FAa',
-    'ಔ': 'XAY'
+    'ಔ': 'AY'
 };
 
 const KB_CONSONANTS_MAPPING = {
@@ -107,11 +107,13 @@ const KB_PRE_POSITIONED_VOWELS = {
     'ೇ': 'E',      // EE sign
     'ೈ': 'ee',     // AI sign
     'ೊ': 'e',      // O sign (needs 'a' after cluster)
-    'ೋ': 'F'       // OO sign (needs 'a' after cluster)
+    'ೋ': 'F',      // OO sign (needs 'a' after cluster)
+    'ೌ': 'E'       // AU sign (needs 'Y' after cluster)
 };
 
 // Composite vowel markers (need special suffix handling)
 const KB_COMPOSITE_VOWEL_SUFFIXES = {
     'ೊ': 'a',      // Add 'a' after cluster
-    'ೋ': 'a'       // Add 'a' after cluster
+    'ೋ': 'a',      // Add 'a' after cluster
+    'ೌ': 'Y'       // Add 'Y' after cluster
 };

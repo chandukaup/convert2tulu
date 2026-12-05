@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script embed example – Convert to Tulu</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Demo of the Convert to Tulu script-tag embed. Switch between the Baravu keyboard, the Tulu Unicode Keyboard, and the Poster Maker.">
+    <link rel="canonical" href="https://convert2tulu.com/embed-example-script">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="/css/common.css?v=1.07">
+    <link rel="stylesheet" href="/css/poster.css?v=1.04">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container">
+        <h1 class="tool-heading">Option 2 - Script tag</h1>
+        <p class="unicode-note">This page places the tool in the page with a custom element. <code>theme="light"</code> and <code>theme="dark"</code> match the iframe. The keyboards have no system theme. The Poster Maker also accepts <code>theme="auto"</code>. Baravu and the Poster Maker need a Baravu font on your own server. This demo points <code>font-url</code> at the file on this site. The snippet tells you to replace that address. The Tulu Unicode Keyboard does not need a font file.</p>
+        <div class="embed-choice" role="group" aria-label="Embedded tool">
+            <button type="button" data-tool="baravu" aria-pressed="true">Baravu Keyboard</button>
+            <button type="button" data-tool="unicode" aria-pressed="false">Tulu Unicode Keyboard</button>
+            <button type="button" data-tool="poster" aria-pressed="false">Poster Maker</button>
+        </div>
+        <div class="embed-choice" role="group" aria-label="Theme">
+            <button type="button" data-theme="light" aria-pressed="true">Light</button>
+            <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+        <div id="embedMount" class="embed-demo-mount"></div>
+        <h2 class="embed-snippet-title">Snippet</h2>
+        <pre id="embedSnippet" class="embed-snippet"></pre>
+        <div class="embed-actions">
+            <button type="button" class="card-btn" id="embedCopy">Copy snippet</button>
+            <a class="embed-guide" href="/embed-example-iframe">Option 1 - Iframe</a>
+            <a class="embed-guide" href="/#embed">Embed section</a>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="/js/components.js?v=1.05"></script>
+    <script src="/js/common.js?v=1.06"></script>
+    <script src="/tulu-keyboard.js?v=1.03"></script>
+    <script src="/tulu-unicode-keyboard.js?v=1.02"></script>
+    <script src="/tulu-poster.js?v=1.06"></script>
+    <script>
+        document.getElementById('header').innerHTML = renderHeader();
+        document.getElementById('footer').innerHTML = renderFooter();
+
+        const mount = document.getElementById('embedMount');
+        const snippet = document.getElementById('embedSnippet');
+        let tool = 'baravu';
+        let theme = 'light';
+
+        function publicSnippet() {
+            if (tool === 'unicode') {
+                return '<script src="https://convert2tulu.com/tulu-unicode-keyboard.js"><\/script>\n<tulu-unicode-keyboard theme="' + theme + '" layout="wide"></tulu-unicode-keyboard>';
+            }
+            if (tool === 'baravu') {
+                return '<script src="https://convert2tulu.com/tulu-keyboard.js"><\/script>\n<tulu-keyboard theme="' + theme + '" layout="wide" font-url="https://yoursite.example/fonts/baravu_1.ttf"></tulu-keyboard>';
+            }
+            return '<script src="https://convert2tulu.com/tulu-poster.js"><\/script>\n<tulu-poster theme="' + theme + '" preset="square" font-url="https://yoursite.example/fonts/baravu_1.ttf"></tulu-poster>';
+        }
+
+        function show() {
+            mount.replaceChildren();
+            let el;
+            if (tool === 'unicode') {
+                el = document.createElement('tulu-unicode-keyboard');
+                el.setAttribute('layout', 'wide');
+            } else if (tool === 'baravu') {
+                el = document.createElement('tulu-keyboard');
+                el.setAttribute('layout', 'wide');
+                el.setAttribute('font-url', '/assets/fonts/baravu_1.ttf');
+            } else {
+                el = document.createElement('tulu-poster');
+                el.setAttribute('preset', 'square');
+                el.setAttribute('font-url', '/assets/fonts/baravu_1.ttf');
+            }
+            el.setAttribute('theme', theme);
+            mount.appendChild(el);
+            snippet.textContent = publicSnippet();
+            document.querySelectorAll('[data-tool]').forEach(button => {
+                button.setAttribute('aria-pressed', button.dataset.tool === tool);
+            });
+            document.querySelectorAll('[data-theme]').forEach(button => {
+                button.setAttribute('aria-pressed', button.dataset.theme === theme);
+            });
+        }
+        document.querySelectorAll('[data-tool]').forEach(button => {
+            button.addEventListener('click', () => { tool = button.dataset.tool; show(); });
+        });
+        document.querySelectorAll('[data-theme]').forEach(button => {
+            button.addEventListener('click', () => { theme = button.dataset.theme; show(); });
+        });
+        document.getElementById('embedCopy').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(snippet.textContent);
+                showToast('Snippet copied');
+            } catch (err) {
+                showToast('Could not copy');
+            }
+        });
+        show();
+    </script>
+</body>
+</html>

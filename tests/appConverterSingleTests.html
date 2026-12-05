@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tests - single textarea vowel fix</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #e0e0e0;
+        }
+        #output {
+            white-space: pre-wrap;
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Single textarea vowel-fix tests</h1>
+    <div id="output">Running tests...</div>
+    <textarea id="tuluOutput" hidden></textarea>
+
+    <script src="../js/baravu/mapping.js"></script>
+    <script src="../js/baravu/converter.js"></script>
+    <script src="../js/appConverterSingle.js"></script>
+    <script src="appConverterSingleTests.js"></script>
+
+    <script>
+        const output = document.getElementById('output');
+        const originalLog = console.log;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            output.textContent += args.join(' ') + '\n';
+        };
+
+        window.addEventListener('load', () => {
+            output.textContent = '';
+            runAllTests();
+        });
+    </script>
+</body>
+</html>

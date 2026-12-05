@@ -27,7 +27,7 @@
     <meta name="twitter:image" content="https://convert2tulu.com/og-image.png">
     <meta name="twitter:creator" content="@chandukaup">
 
-    <link rel="stylesheet" href="/css/common.css?v=1.07">
+    <link rel="stylesheet" href="/css/common.css?v=1.08">
 </head>
 <body>
     <!-- Header -->
@@ -114,15 +114,22 @@
         <section class="about-tulu anchored-section" id="add-keyboard-to-your-site">
             <h2 class="anchored-heading"><span class="anchored-heading-text">Add a keyboard to your site</span><span class="heading-anchor-wrap"><a class="heading-anchor" href="#add-keyboard-to-your-site" aria-label="Copy link to Add a keyboard to your site"><svg class="heading-anchor-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></a><span class="heading-anchor-status" role="status" aria-live="polite"></span></span></h2>
             <span id="embed" class="anchor-alias"></span>
-            <p>Paste one iframe. It works as-is: the fonts stay on convert2tulu.com, and the frame fills the width of a normal content column. The snippet uses the light theme. Remove <code>theme=light</code> for the dark theme.</p>
-            <p><strong>Baravu</strong> shows Tulu script with a legacy font. The text you copy is not Unicode Tulu. <strong>Tulu Unicode</strong> types real Tulu-Tigalari characters (U+11380–U+113FF) that you can paste into other apps. Three Baravu-only vowels (open e, long open e, short u) are not in Unicode yet, so they are only on the Baravu keyboard.</p>
-            <div class="embed-choice" role="group" aria-label="Which keyboard to embed">
-                <button type="button" id="embedBaravu" aria-pressed="true">Baravu</button>
-                <button type="button" id="embedUnicode" aria-pressed="false">Tulu Unicode</button>
-            </div>
-            <pre id="embedSnippet" class="embed-snippet"></pre>
+            <p>Baravu shows Tulu script with a legacy font. The text you copy is not Unicode. Tulu Unicode types real Tulu-Tigalari characters. The Poster Maker can be embedded the same way.</p>
+
+            <h3>Option 1 - Iframe</h3>
+            <p>This snippet is the <strong>Baravu keyboard</strong>, light theme. For the Tulu Unicode Keyboard, change the address to <code>https://convert2tulu.com/tulukeyboard-unicode?embed=1&amp;theme=light</code>. For the Poster Maker, use <code>https://convert2tulu.com/poster?embed=1&amp;theme=light</code>. <code>theme=light</code> is the light theme. Remove it for dark. The iframe has no system theme.</p>
+            <pre id="embedIframe" class="embed-snippet"></pre>
             <div class="embed-actions">
-                <button type="button" class="card-btn" id="embedCopy">Copy snippet</button>
+                <button type="button" class="card-btn" id="embedCopyIframe">Copy snippet</button>
+            </div>
+
+            <h3>Option 2 - Script tag</h3>
+            <p>This snippet is the <strong>Tulu Unicode Keyboard</strong>. It does not need a font file. <code>theme="light"</code> and <code>theme="dark"</code> match the iframe. For the Baravu keyboard, load <code>tulu-keyboard.js</code> and use <code>&lt;tulu-keyboard theme="light" font-url="…"&gt;</code> with a Baravu font you host. For the Poster Maker, load <code>tulu-poster.js</code> and use <code>&lt;tulu-poster theme="light"&gt;</code>. That element also accepts <code>theme="auto"</code>.</p>
+            <pre id="embedScript" class="embed-snippet"></pre>
+            <div class="embed-actions">
+                <button type="button" class="card-btn" id="embedCopyScript">Copy snippet</button>
+                <a class="embed-guide" href="/embed-example-iframe">Iframe example</a>
+                <a class="embed-guide" href="/embed-example-script">Script example</a>
                 <a class="embed-guide" href="https://github.com/chandukaup/convert2tulu/blob/master/EMBED.md">Full guide (EMBED.md)</a>
             </div>
         </section>
@@ -168,35 +175,20 @@
         document.getElementById('header').innerHTML = renderHeader();
         document.getElementById('footer').innerHTML = renderFooter();
 
-        const embedSnippets = {
-            baravu: '<iframe\n  src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"\n  title="Tulu keyboard"\n  style="width: 100%; height: 840px; border: 0;"></iframe>',
-            unicode: '<iframe\n  src="https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light"\n  title="Tulu Unicode Keyboard"\n  style="width: 100%; height: 840px; border: 0;"></iframe>'
-        };
-        const embedSnippet = document.getElementById('embedSnippet');
-        let embedKind = 'baravu';
-        function showEmbedSnippet(kind) {
-            embedKind = kind;
-            embedSnippet.textContent = embedSnippets[kind];
-            document.getElementById('embedBaravu').setAttribute('aria-pressed', kind === 'baravu');
-            document.getElementById('embedUnicode').setAttribute('aria-pressed', kind === 'unicode');
-        }
-        document.getElementById('embedBaravu').addEventListener('click', () => showEmbedSnippet('baravu'));
-        document.getElementById('embedUnicode').addEventListener('click', () => showEmbedSnippet('unicode'));
-        document.getElementById('embedCopy').addEventListener('click', async () => {
+        const embedIframeSnippet = '<iframe\n  src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"\n  title="Tulu keyboard"\n  style="width: 100%; height: 840px; border: 0;"></iframe>';
+        const embedScriptSnippet = '<script src="https://convert2tulu.com/tulu-unicode-keyboard.js"><\/script>\n<tulu-unicode-keyboard theme="light" layout="wide"></tulu-unicode-keyboard>';
+        document.getElementById('embedIframe').textContent = embedIframeSnippet;
+        document.getElementById('embedScript').textContent = embedScriptSnippet;
+        async function copyEmbedText(text) {
             try {
-                await navigator.clipboard.writeText(embedSnippets[embedKind]);
+                await navigator.clipboard.writeText(text);
                 showToast('Snippet copied');
             } catch (err) {
-                const range = document.createRange();
-                range.selectNodeContents(embedSnippet);
-                const selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(range);
-                document.execCommand('copy');
-                showToast('Snippet copied');
+                showToast('Could not copy');
             }
-        });
-        showEmbedSnippet('baravu');
+        }
+        document.getElementById('embedCopyIframe').addEventListener('click', () => copyEmbedText(embedIframeSnippet));
+        document.getElementById('embedCopyScript').addEventListener('click', () => copyEmbedText(embedScriptSnippet));
 
         function sectionAnchorOffset() {
             const header = document.querySelector('#header .header');
