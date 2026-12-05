@@ -343,6 +343,18 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/embed-example-iframe.html"
+  to = "/embed-example-iframe"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/embed-example-script.html"
+  to = "/embed-example-script"
+  status = 301
+  force = true
+
 # Mallige Unicode is OFL and is loaded by the keyboard script on other sites.
 [[headers]]
   for = "/assets/fonts/MalligeUnicode-v2.woff2"

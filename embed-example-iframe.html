@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iframe embed example – Convert to Tulu</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Demo of the Convert to Tulu iframe embed. Switch between the Baravu keyboard, the Tulu Unicode Keyboard, and the Poster Maker.">
+    <link rel="canonical" href="https://convert2tulu.com/embed-example-iframe">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="/css/common.css?v=1.07">
+</head>
+<body>
+    <div id="header"></div>
+    <div class="container">
+        <h1 class="tool-heading">Option 1 - Iframe</h1>
+        <p class="unicode-note">This page embeds the tools in an iframe, the same way another site would. The buttons switch which tool is in the frame. Light and Dark use the <code>theme</code> query. There is no system theme. The snippet is the public address. This page loads the <code>.html</code> file on the current server so a local copy works too.</p>
+        <div class="embed-choice" role="group" aria-label="Embedded tool">
+            <button type="button" data-tool="baravu" aria-pressed="true">Baravu Keyboard</button>
+            <button type="button" data-tool="unicode" aria-pressed="false">Tulu Unicode Keyboard</button>
+            <button type="button" data-tool="poster" aria-pressed="false">Poster Maker</button>
+        </div>
+        <div class="embed-choice" role="group" aria-label="Theme">
+            <button type="button" data-theme="light" aria-pressed="true">Light</button>
+            <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+        <iframe id="embedFrame" class="embed-demo-frame" title="Tulu keyboard" style="height: 840px;"></iframe>
+        <h2 class="embed-snippet-title">Snippet</h2>
+        <pre id="embedSnippet" class="embed-snippet"></pre>
+        <div class="embed-actions">
+            <button type="button" class="card-btn" id="embedCopy">Copy snippet</button>
+            <a class="embed-guide" href="/embed-example-script">Option 2 - Script tag</a>
+            <a class="embed-guide" href="/#embed">Embed section</a>
+        </div>
+    </div>
+    <div id="footer"></div>
+    <script src="/js/components.js?v=1.05"></script>
+    <script src="/js/common.js?v=1.06"></script>
+    <script>
+        document.getElementById('header').innerHTML = renderHeader();
+        document.getElementById('footer').innerHTML = renderFooter();
+
+        const TOOLS = {
+            baravu: { file: '/tulukeyboard.html', path: '/tulukeyboard', title: 'Tulu keyboard', height: 840 },
+            unicode: { file: '/tulukeyboard-unicode.html', path: '/tulukeyboard-unicode', title: 'Tulu Unicode Keyboard', height: 840 },
+            poster: { file: '/poster.html', path: '/poster', title: 'Tulu Poster Maker', height: 980 }
+        };
+        let tool = 'baravu';
+        let theme = 'light';
+        const frame = document.getElementById('embedFrame');
+        const snippet = document.getElementById('embedSnippet');
+
+        function show() {
+            const item = TOOLS[tool];
+            frame.title = item.title;
+            frame.style.height = item.height + 'px';
+            frame.src = item.file + '?embed=1&theme=' + theme;
+            snippet.textContent = '<iframe\n  src="https://convert2tulu.com' + item.path + '?embed=1&theme=' + theme + '"\n  title="' + item.title + '"\n  style="width: 100%; height: ' + item.height + 'px; border: 0;"></iframe>';
+            document.querySelectorAll('[data-tool]').forEach(button => {
+                button.setAttribute('aria-pressed', button.dataset.tool === tool);
+            });
+            document.querySelectorAll('[data-theme]').forEach(button => {
+                button.setAttribute('aria-pressed', button.dataset.theme === theme);
+            });
+        }
+        document.querySelectorAll('[data-tool]').forEach(button => {
+            button.addEventListener('click', () => { tool = button.dataset.tool; show(); });
+        });
+        document.querySelectorAll('[data-theme]').forEach(button => {
+            button.addEventListener('click', () => { theme = button.dataset.theme; show(); });
+        });
+        document.getElementById('embedCopy').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(snippet.textContent);
+                showToast('Snippet copied');
+            } catch (err) {
+                showToast('Could not copy');
+            }
+        });
+        show();
+    </script>
+</body>
+</html>

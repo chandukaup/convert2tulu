@@ -8,6 +8,7 @@
         labels        tulu | kannada | iast
         label-switch  show | hide
         layout        auto | wide | compact
+        theme         light | dark            Same values as the iframe ?theme= query. Dark matches the site default.
         target        CSS selector of the output box
         persist       localStorage key
 
@@ -128,7 +129,7 @@
 
     class UnicodeKeyboardElement extends HTMLElement {
         static get observedAttributes() {
-            return ['labels', 'label-switch', 'layout', 'target'];
+            return ['labels', 'label-switch', 'layout', 'target', 'theme'];
         }
 
         constructor() {
@@ -169,6 +170,7 @@
 
         connectedCallback() {
             if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
+            this._applyTheme();
             this._resizeObserver.observe(this);
             const key = this.getAttribute('persist');
             if (key) {
@@ -194,7 +196,9 @@
         }
 
         attributeChangedCallback(name) {
+            if (name === 'theme') this._applyTheme();
             if (!this.isConnected) return;
+            if (name === 'theme') return;
             if (name === 'target') this._attachTarget();
             this._applyFont();
             this._render();
@@ -221,6 +225,47 @@
             const layout = this.getAttribute('layout');
             if (layout === 'wide' || layout === 'compact') return layout;
             return this._width >= WIDE_LAYOUT_MIN_WIDTH ? 'wide' : 'compact';
+        }
+
+        _applyTheme() {
+            const theme = this.getAttribute('theme');
+            const sets = {
+                dark: {
+                    '--tk-bg': '#263238',
+                    '--tk-key-bg': '#3B464C',
+                    '--tk-fn-key-bg': '#2E3A40',
+                    '--tk-key-color': '#FFFFFF',
+                    '--tk-key-border': '#4A565C',
+                    '--tk-key-shadow': 'rgba(0, 0, 0, 0.4)',
+                    '--tk-vowel-hover-bg': '#2E3A40',
+                    '--tk-accent': '#4DB6AC',
+                    '--tk-enter-bg': '#4DB6AC',
+                    '--tk-enter-color': '#FFFFFF',
+                    '--tk-output-bg': '#2d2d2d',
+                    '--tk-output-color': '#e0e0e0'
+                },
+                light: {
+                    '--tk-bg': '#F0F4F9',
+                    '--tk-key-bg': '#FFFFFF',
+                    '--tk-fn-key-bg': '#E4E7E9',
+                    '--tk-key-color': '#3C4043',
+                    '--tk-key-border': '#DADCE0',
+                    '--tk-key-shadow': 'rgba(60, 64, 67, 0.2)',
+                    '--tk-vowel-hover-bg': '#E4E7E9',
+                    '--tk-accent': '#4DB6AC',
+                    '--tk-enter-bg': '#4DB6AC',
+                    '--tk-enter-color': '#FFFFFF',
+                    '--tk-output-bg': '#ffffff',
+                    '--tk-output-color': '#222222'
+                }
+            };
+            const chosen = sets[theme];
+            const names = Object.keys(sets.dark);
+            if (!chosen) {
+                names.forEach(name => this.style.removeProperty(name));
+                return;
+            }
+            names.forEach(name => this.style.setProperty(name, chosen[name]));
         }
 
         _applyFont() {

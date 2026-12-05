@@ -11,23 +11,27 @@ Two keyboards. Pick one.
 
 Use an iframe unless you have a reason to use the script tag. The iframe is the drop-in: the host page does not host a font.
 
-## Iframe
+Live demos, kept out of the sitemap: [iframe example](https://convert2tulu.com/embed-example-iframe) and [script example](https://convert2tulu.com/embed-example-script).
+
+## Option 1 - Iframe
+
+The snippet below is the **Baravu keyboard**. For the Tulu Unicode Keyboard, change the address to `https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light`. For the Poster Maker, use `https://convert2tulu.com/poster?embed=1&theme=light`.
 
 Light page (white or pale background, the usual case):
 
 ```html
 <iframe
-  src="https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light"
-  title="Tulu Unicode Keyboard"
+  src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"
+  title="Tulu keyboard"
   style="width: 100%; height: 840px; border: 0;"></iframe>
 ```
 
-Baravu, same size:
+Tulu Unicode Keyboard, same size:
 
 ```html
 <iframe
-  src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"
-  title="Tulu keyboard"
+  src="https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light"
+  title="Tulu Unicode Keyboard"
   style="width: 100%; height: 840px; border: 0;"></iframe>
 ```
 
@@ -42,7 +46,7 @@ Optional query:
 | Query | Values | Effect |
 |---|---|---|
 | `embed` | `1` | Chrome-free keyboard. Required for the embed layout. |
-| `theme` | `light` | Light keys and page. Omit for dark. |
+| `theme` | `light` or `dark` | `light` is the light theme. `dark`, or leaving `theme` out, is the dark theme. There is no system or auto value. |
 | `labels` | `tulu`, `kannada`, `iast` | Script printed on the keys. Output does not change. |
 
 ### Read the text with postMessage
@@ -81,14 +85,18 @@ Baravu:
 
 There is no other channel across origins. Do not read `contentWindow` from another site; the browser will block it.
 
-## Script tag: Tulu Unicode
+## Option 2 - Script tag
+
+The snippet below is the **Tulu Unicode Keyboard**. It does not need a font file. Set `theme="dark"` for the dark theme. For the Baravu keyboard, use the Baravu script later in this section. For the Poster Maker, use `<script src="https://convert2tulu.com/tulu-poster.js"></script>` and `<tulu-poster theme="light" preset="square" font-url="https://yoursite.example/fonts/baravu_1.ttf"></tulu-poster>`. That poster element also accepts `theme="auto"`, which follows the visitor’s system theme. The keyboards do not.
 
 One script. It loads `js/unicode/mapping.js`, `js/unicode/converter.js`, and `js/unicode/keyboardLogic.js` from the same origin, and it loads Mallige Unicode from that origin too. Mallige Unicode is SIL OFL 1.1. convert2tulu.com sends `Access-Control-Allow-Origin: *` for that font file.
 
 ```html
 <script src="https://convert2tulu.com/tulu-unicode-keyboard.js"></script>
-<tulu-unicode-keyboard id="tulu-unicode" layout="wide"></tulu-unicode-keyboard>
+<tulu-unicode-keyboard id="tulu-unicode" theme="light" layout="wide"></tulu-unicode-keyboard>
 ```
+
+`theme` is `light` or `dark`, the same values as the iframe `theme` query. Leave it off and the keys use the light built-in colours, unless the host page sets the `--tk-*` variables. There is no `auto` value.
 
 Put the script before any code that reads the element. If you need the API immediately:
 
@@ -112,6 +120,7 @@ Put the script before any code that reads the element. If you need the API immed
 | `labels` | `tulu`, `kannada`, `iast` | `tulu` |
 | `label-switch` | `show`, `hide` | `show` |
 | `layout` | `auto`, `wide`, `compact` | `auto` |
+| `theme` | `light`, `dark` | light built-in colours |
 | `target` | CSS selector of your own output box | none (built-in box) |
 | `persist` | `localStorage` key | none |
 
@@ -129,10 +138,13 @@ Baravu fonts are not served to other sites. You host one `.ttf` or `.otf` from [
 <script src="https://convert2tulu.com/tulu-keyboard.js"></script>
 <tulu-keyboard
   id="tulu-baravu"
+  theme="light"
   font-url="https://yoursite.example/fonts/baravu_1.ttf"
   layout="wide">
 </tulu-keyboard>
 ```
+
+`theme` is `light` or `dark`, the same values as the iframe. There is no `auto` value.
 
 `https://cdn.jsdelivr.net/gh/chandukaup/convert2tulu@v1.0.0/tulu-keyboard.js` is the pinned release of this Baravu element only. It does not include the Tulu Unicode keyboard.
 
@@ -143,6 +155,7 @@ The script loads `js/baravu/` and `js/tulukeyboard/` from the same URL as itself
 | `labels` | `tulu`, `kannada`, `iast` | `tulu` |
 | `label-switch` | `show`, `hide` | `show` |
 | `layout` | `auto`, `wide`, `compact` | `auto` |
+| `theme` | `light`, `dark` | light built-in colours |
 | `font` | `baravu`, `baravu-mandara`, `mallige` | `baravu` |
 | `font-url` | Absolute URL of one Baravu-family font on your server | none. Required off convert2tulu.com. |
 | `target` | CSS selector of your own output box | none |
@@ -176,8 +189,9 @@ Paste this section into Claude, Grok, or Cursor and follow it. Do not invent a t
 4. To store what was typed, add the `message` listener from this file for that keyboard. Reject every message whose `event.origin` is not `https://convert2tulu.com`. Read `data.text` for Tulu Unicode. Read `data.kannada` and `data.baravu` for Baravu. Do not treat `data.baravu` as Unicode.
 5. Do not add keys or characters for `oA`, `OA`, or `XAuAX` on the Tulu Unicode keyboard. Unicode 18 has no code point for them. Do not map them to U+1138B (EE) or U+11384 (U).
 6. Use the script tag only when the iframe cannot be used.
-   - Tulu Unicode: the script URL is `https://convert2tulu.com/tulu-unicode-keyboard.js`. Do not use the jsDelivr `v1.0.0` URL. Do not set a `font-url`. Mallige Unicode loads from convert2tulu.com.
-   - Baravu: set `font-url` to a Baravu file the site owner hosts. If you do not have that file, use the Baravu iframe instead. Do not point `font-url` at convert2tulu.com Baravu files.
+   - Tulu Unicode: the script URL is `https://convert2tulu.com/tulu-unicode-keyboard.js`. Set `theme="light"` or `theme="dark"`. Do not use `theme="auto"`. Do not use the jsDelivr `v1.0.0` URL. Do not set a `font-url`. Mallige Unicode loads from convert2tulu.com.
+   - Baravu: set `theme="light"` or `theme="dark"`, and set `font-url` to a Baravu file the site owner hosts. If you do not have that file, use the Baravu iframe instead. Do not point `font-url` at convert2tulu.com Baravu files.
+   - Poster Maker: `https://convert2tulu.com/tulu-poster.js` and `<tulu-poster theme="light">`. `theme` may be `light`, `dark`, or `auto`. `auto` follows the system theme. The keyboard elements do not accept `auto`.
 7. Credit Mallige Unicode when the Tulu Unicode keyboard is on the page: Prahlad Prasad Tantry, SIL Open Font License 1.1, https://github.com/TantryTuluFonts/Mallige_unicode
 
 A local check page is `tests/embedHost.html`. Open it from a local static server rooted at this repository.

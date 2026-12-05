@@ -41,9 +41,9 @@ All converters allow you to download the converted text as an image. You can cus
 
 ## Add a keyboard to your site
 
-Paste an iframe. It loads the keyboard and the font from convert2tulu.com. No other files are required.
+### Option 1 - Iframe
 
-**Baravu** — Tulu shapes, legacy encoding. Copying the text does not give you Unicode Tulu.
+This is the **Baravu keyboard**. Change `tulukeyboard` to `tulukeyboard-unicode` for the Tulu Unicode Keyboard, or to `poster` for the Poster Maker. `theme=light` is light. Remove it for dark.
 
 ```html
 <iframe
@@ -52,18 +52,16 @@ Paste an iframe. It loads the keyboard and the font from convert2tulu.com. No ot
   style="width: 100%; height: 840px; border: 0;"></iframe>
 ```
 
-**Tulu Unicode** — real Tulu-Tigalari characters.
+### Option 2 - Script tag
+
+This is the **Tulu Unicode Keyboard**. `theme="light"` or `theme="dark"` matches the iframe. For Baravu, use `tulu-keyboard.js` and host a Baravu font. See [EMBED.md](EMBED.md).
 
 ```html
-<iframe
-  src="https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light"
-  title="Tulu Unicode Keyboard"
-  style="width: 100%; height: 840px; border: 0;"></iframe>
+<script src="https://convert2tulu.com/tulu-unicode-keyboard.js"></script>
+<tulu-unicode-keyboard theme="light" layout="wide"></tulu-unicode-keyboard>
 ```
 
-`theme=light` matches a light page. Remove it for the dark theme. The frame is `width: 100%`, so it sits in a normal content column.
-
-Parameters, `postMessage`, the script-tag embeds, styling, fonts, and a section for coding assistants are in [EMBED.md](EMBED.md).
+Demos: [/embed-example-iframe](https://convert2tulu.com/embed-example-iframe) and [/embed-example-script](https://convert2tulu.com/embed-example-script). Parameters, `postMessage`, and a section for coding assistants are in [EMBED.md](EMBED.md).
 
 ## Online Demo
 Online version is available at [https://convert2tulu.com](https://convert2tulu.com)
