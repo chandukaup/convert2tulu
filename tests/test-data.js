@@ -110,5 +110,53 @@ const test_data = [
       tulusri: "പർരെ",
       baravu: "perAr"
     }
+  },
+  {
+    name: "Independent au",
+    input: "ಔ",
+    expected: {
+      tulusri: "ഔ",
+      baravu: "AY"
+    }
+  },
+  {
+    name: "Dependent au sign - gau, kau",
+    input: "ಗೌ ಕೌ",
+    expected: {
+      tulusri: "ഗൌ കൌ",
+      baravu: "EgY EkY"
+    }
+  },
+  {
+    name: "Au sign on conjuncts - ksha, gra, repha ka",
+    input: "ಕ್ಷೌ ಗ್ರೌ ರ್ಕೌ",
+    expected: {
+      tulusri: "ക്ഷൌ ഗ്രൌ ർകൌ",
+      baravu: "EkAxY EgArY EkfY"
+    }
+  },
+  {
+    name: "Au sign with anusvara",
+    input: "ಗೌಂ",
+    expected: {
+      tulusri: "ഗൌം",
+      baravu: "EgYM"
+    }
+  },
+  {
+    name: "Word with independent au - aushadha",
+    input: "ಔಷಧ",
+    expected: {
+      tulusri: "ഔഷധ",
+      baravu: "AYxD"
+    }
+  },
+  {
+    name: "Bare au sign",
+    input: "ೌ",
+    expected: {
+      tulusri: "ൌ",
+      baravu: "Y"
+    }
   }
 ];
