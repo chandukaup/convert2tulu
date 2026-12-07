@@ -171,6 +171,21 @@
             assert(baravu.shadowRoot.querySelector('style[data-c2t-actions]'), 'action CSS stays inside the shadow root');
             assert(document.head.querySelectorAll('style[data-c2t-actions]').length === hostStylesBefore, 'script embed does not add action CSS to the host page');
 
+            const field = baravu.shadowRoot.querySelector('textarea.field');
+            assert(field instanceof HTMLTextAreaElement, 'Baravu script embed text box is a textarea');
+            field.focus();
+            baravu.shadowRoot.querySelector('button[data-action="add"]').click();
+            await waitFor(() => field.value.length > 0 && baravu.shadowRoot.querySelector('.caret') && baravu.shadowRoot.querySelector('.caret').style.display === 'block', 2000);
+            const marker = baravu.shadowRoot.querySelector('.caret');
+            assert(field.selectionStart === field.value.length, 'Baravu caret follows the inserted text', field.selectionStart + '/' + field.value.length);
+            assert(parseFloat(marker.style.height) > 0, 'Baravu caret marker has a height', marker.style.height);
+            const nativeCaret = getComputedStyle(field).caretColor;
+            assert(nativeCaret === 'transparent' || nativeCaret === 'rgba(0, 0, 0, 0)', 'Baravu draws its own caret instead of a transparent native one', nativeCaret);
+            const before = field.value;
+            field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+            assert(field.value.length < before.length, 'physical backspace deletes in the Baravu text box', field.value);
+            assert(field.selectionStart === field.value.length, 'caret stays at the insertion point after backspace', String(field.selectionStart));
+
             const hidden = document.createElement('tulu-keyboard');
             hidden.setAttribute('actions', 'hide');
             hidden.setAttribute('font-url', '/assets/fonts/baravu_1.ttf');
@@ -186,6 +201,20 @@
             assert(!unicode.shadowRoot.querySelector('select'), 'Unicode styling has no font menu');
             unicode.shadowRoot.querySelector('[data-c2t="styling"]').click();
             assert(unicode.shadowRoot.querySelector('.c2t-panel.open'), 'Styling panel opens');
+            const ufield = unicode.shadowRoot.querySelector('textarea.output');
+            assert(ufield instanceof HTMLTextAreaElement, 'Unicode script embed text box is a textarea');
+            ufield.focus();
+            const uCaret = getComputedStyle(ufield).caretColor;
+            assert(uCaret !== 'transparent' && uCaret !== 'rgba(0, 0, 0, 0)', 'Unicode caret color is visible on the dark theme', uCaret);
+            unicode.shadowRoot.querySelector('button[data-action="add"]').click();
+            assert(ufield.value.length > 0 && ufield.selectionStart === ufield.value.length, 'Unicode caret follows the inserted text', ufield.selectionStart + '/' + ufield.value.length);
+            const arrow = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+            ufield.dispatchEvent(arrow);
+            assert(!arrow.defaultPrevented, 'arrow keys stay with the text box so the caret can move');
+            const uBefore = ufield.value;
+            ufield.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true }));
+            assert(ufield.value.length < uBefore.length, 'physical backspace deletes in the Unicode text box', ufield.value);
+            assert(ufield.selectionStart === ufield.value.length, 'Unicode caret stays at the insertion point after backspace', String(ufield.selectionStart));
 
             const attached = document.createElement('tulu-unicode-keyboard');
             attached.setAttribute('target', '#pageOutput');
@@ -231,6 +260,22 @@
                         const keys = doc.querySelector('.keyboard-section').getBoundingClientRect();
                         const actions = doc.getElementById('action-button-section').getBoundingClientRect();
                         assert(textBox.bottom <= keys.top + 1 && keys.bottom <= actions.top + 1, name + ' order is text, keyboard, actions');
+                        await waitFor(() => {
+                            const kb = doc.querySelector('tulu-keyboard, tulu-unicode-keyboard');
+                            return kb && kb.shadowRoot && kb.shadowRoot.querySelector('button[data-action="add"]');
+                        }, 4000);
+                        const textBoxEl = doc.getElementById('tuluOutput');
+                        textBoxEl.focus();
+                        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                        if (name.startsWith('Unicode')) {
+                            const caret = frame.contentWindow.getComputedStyle(textBoxEl).caretColor;
+                            assert(caret !== 'transparent' && caret !== 'rgba(0, 0, 0, 0)', name + ' text caret is visible', caret);
+                        } else {
+                            const marker = doc.querySelector('.tulu-keyboard-caret-marker');
+                            assert(marker && marker.style.display === 'block', name + ' shows the caret', marker && marker.style.display);
+                            const bg = frame.contentWindow.getComputedStyle(marker).backgroundColor;
+                            assert(bg !== 'rgba(0, 0, 0, 0)', name + ' caret is colored', bg);
+                        }
                     } catch (err) {
                         assert(false, name + ' loaded the action bar', err.message);
                     }
