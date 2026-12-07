@@ -87,8 +87,8 @@
             outline: none;
         }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-bottom: var(--tk-gap, 6px); }
-        .action-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--tk-gap, 6px); }
-        .action-row:empty { display: none; }
+        .action-row { margin: 16px 0 0; }
+        .action-row:empty { display: none; margin: 0; }
         .tools { display: flex; gap: 6px; margin-left: auto; }
         .group { display: flex; align-items: center; gap: 6px; }
         .caption { font-size: 13px; opacity: 0.75; }
@@ -178,11 +178,11 @@
             this.attachShadow({ mode: 'open' });
             this.shadowRoot.innerHTML = `
                 <style>${STYLES}</style>
+                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu text"></div>
                 <div class="toolbar" part="toolbar"></div>
+                <div class="keyboard" part="keyboard"></div>
                 <div class="action-row" part="actions"></div>
                 <div class="action-panels"></div>
-                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu text"></div>
-                <div class="keyboard" part="keyboard"></div>
             `;
             this._toolbar = this.shadowRoot.querySelector('.toolbar');
             this._actionRow = this.shadowRoot.querySelector('.action-row');

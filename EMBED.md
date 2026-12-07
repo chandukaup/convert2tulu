@@ -24,7 +24,7 @@ Light page (white or pale background, the usual case):
   src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"
   title="Tulu keyboard"
   allow="clipboard-write"
-  style="width: 100%; height: 960px; border: 0;"></iframe>
+  style="width: 100%; height: 1000px; border: 0;"></iframe>
 ```
 
 Tulu Unicode Keyboard, same size:
@@ -34,7 +34,7 @@ Tulu Unicode Keyboard, same size:
   src="https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light"
   title="Tulu Unicode Keyboard"
   allow="clipboard-write"
-  style="width: 100%; height: 960px; border: 0;"></iframe>
+  style="width: 100%; height: 1000px; border: 0;"></iframe>
 ```
 
 Remove `&theme=light` for the dark theme used on convert2tulu.com.
@@ -43,7 +43,7 @@ Remove `&theme=light` for the dark theme used on convert2tulu.com.
 
 `allow="clipboard-write"` lets Copy as Image use the clipboard from a cross-origin frame. Copy Text still tries `document.execCommand('copy')` when the clipboard API is blocked. If Copy as Image cannot write the clipboard, it downloads `tulu-text.png` instead.
 
-`width: 100%` fills the column it sits in. A page such as GlobalTuluva’s transliteration tool (a padded white card inside a `max-w-7xl` column, on a light background) can drop the iframe inside that card. Do not set a fixed pixel width. `height: 960px` fits the text box, the action buttons, and every key row. Do not shrink it below 920px or the bottom row sits under the edge of the frame. The wide key layout stays one row of ten keys on a phone. The action buttons wrap instead of stacking full-width, so the height does not grow.
+`width: 100%` fills the column it sits in. A page such as GlobalTuluva’s transliteration tool (a padded white card inside a `max-w-7xl` column, on a light background) can drop the iframe inside that card. Do not set a fixed pixel width. `height: 1000px` fits the text box, the key-label row, every key row, and the action buttons under the keyboard. Do not shrink it below 980px or the Styling button sits under the edge of the frame on a phone. The wide key layout stays one row of ten keys on a phone. The action buttons wrap, the same way they do on the full keyboard page.
 
 Optional query:
 
@@ -195,8 +195,8 @@ Paste this section into Claude, Grok, or Cursor and follow it. Do not invent a t
 1. Decide which keyboard the page needs.
    - The visitor must paste the result into Word, a phone, or another site as Tulu script: use the Tulu Unicode iframe.
    - The visitor only needs the letters to look like Tulu inside this page, and they need the open e, long open e, or short u keys: use the Baravu iframe.
-2. Put the matching iframe from the top of this file inside the page’s content column. Keep `allow="clipboard-write"` and `style="width: 100%; height: 960px; border: 0;"`. On a light page, keep `&theme=light`. On a dark page, delete `&theme=light`. The action buttons are already in the frame. Add `&actions=hide` only when the host page supplies its own copy and download controls.
-3. Do not set a width in pixels. Do not wrap the iframe in a fixed 320px box. Do not shrink the height below 920px.
+2. Put the matching iframe from the top of this file inside the page’s content column. Keep `allow="clipboard-write"` and `style="width: 100%; height: 1000px; border: 0;"`. On a light page, keep `&theme=light`. On a dark page, delete `&theme=light`. The action buttons are already in the frame, under the keys. Add `&actions=hide` only when the host page supplies its own copy and download controls.
+3. Do not set a width in pixels. Do not wrap the iframe in a fixed 320px box. Do not shrink the height below 980px.
 4. To store what was typed, add the `message` listener from this file for that keyboard. Reject every message whose `event.origin` is not `https://convert2tulu.com`. Read `data.text` for Tulu Unicode. Read `data.kannada` and `data.baravu` for Baravu. Do not treat `data.baravu` as Unicode.
 5. Do not add keys or characters for `oA`, `OA`, or `XAuAX` on the Tulu Unicode keyboard. Unicode 18 has no code point for them. Do not map them to U+1138B (EE) or U+11384 (U).
 6. Use the script tag only when the iframe cannot be used.

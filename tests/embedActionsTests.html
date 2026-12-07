@@ -64,7 +64,7 @@
             assert(labels.includes('⬇️ Download Image'), 'mount shows Download Image');
             assert(labels.includes('🖼️ Copy as Image'), 'mount shows Copy as Image');
             assert(labels.includes('🐞 Debug'), 'mount shows Debug');
-            assert(labels.includes('🎨 Styling'), 'mount shows Styling');
+            assert(labels.some(label => label.includes('Styling')), 'mount shows Styling', labels.join('|'));
 
             const originalWrite = navigator.clipboard && navigator.clipboard.writeText
                 ? navigator.clipboard.writeText.bind(navigator.clipboard)
@@ -164,7 +164,9 @@
             assert(baravuLabels.includes('⬇️ Download Image'), 'Baravu script embed shows Download Image');
             assert(baravuLabels.includes('🖼️ Copy as Image'), 'Baravu script embed shows Copy as Image');
             assert(baravuLabels.includes('🐞 Debug'), 'Baravu script embed shows Debug');
-            assert(baravuLabels.includes('🎨 Styling'), 'Baravu script embed shows Styling');
+            assert(baravuLabels.some(label => label.includes('Styling')), 'Baravu script embed shows Styling', baravuLabels.join('|'));
+            const order = Array.from(baravu.shadowRoot.children).map(node => node.className.split(' ')[0]).filter(name => ['output', 'toolbar', 'keyboard', 'action-row'].includes(name));
+            assert(order.join(',') === 'output,toolbar,keyboard,action-row', 'script embed order is text, labels, keyboard, actions', order.join(','));
             assert(baravuLabels.includes('🗑️ Clear'), 'Baravu script embed keeps Clear');
             assert(baravu.shadowRoot.querySelector('style[data-c2t-actions]'), 'action CSS stays inside the shadow root');
             assert(document.head.querySelectorAll('style[data-c2t-actions]').length === hostStylesBefore, 'script embed does not add action CSS to the host page');
@@ -224,6 +226,11 @@
                         const buttons = iframeButtons(frame);
                         assert(buttons.display !== 'none', name + ' shows the action bar', buttons.display);
                         assert(buttons.copy && buttons.download && buttons.image && buttons.debug && buttons.styling, name + ' has all five buttons');
+                        const doc = frame.contentDocument;
+                        const textBox = doc.querySelector('.tulu-section').getBoundingClientRect();
+                        const keys = doc.querySelector('.keyboard-section').getBoundingClientRect();
+                        const actions = doc.getElementById('action-button-section').getBoundingClientRect();
+                        assert(textBox.bottom <= keys.top + 1 && keys.bottom <= actions.top + 1, name + ' order is text, keyboard, actions');
                     } catch (err) {
                         assert(false, name + ' loaded the action bar', err.message);
                     }

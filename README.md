@@ -50,7 +50,7 @@ This is the **Baravu keyboard**. Change `tulukeyboard` to `tulukeyboard-unicode`
   src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"
   title="Tulu keyboard"
   allow="clipboard-write"
-  style="width: 100%; height: 960px; border: 0;"></iframe>
+  style="width: 100%; height: 1000px; border: 0;"></iframe>
 ```
 
 `allow="clipboard-write"` is for Copy as Image. The frame includes Copy Text, Download Image, Copy as Image, Debug, and Styling. Add `&actions=hide` to leave them out.

@@ -1413,47 +1413,8 @@ body.keyboard-embed.keyboard-embed-no-actions #action-button-section {
     display: none !important;
 }
 
-body.keyboard-embed .container.keyboard-page {
-    display: flex;
-    flex-direction: column;
-}
-
-body.keyboard-embed .tulu-section { order: 1; }
-body.keyboard-embed #action-button-section { order: 2; }
-body.keyboard-embed .keyboard-section { order: 3; }
-
 body.keyboard-embed .action-buttons {
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-body.keyboard-embed .action-btn {
-    padding: 6px 10px;
-    min-height: 36px;
-    font-size: 13px;
-    gap: 4px;
-    width: auto;
-    flex: 0 1 auto;
-    justify-content: center;
-    transform: none;
-    box-shadow: none;
-}
-
-body.keyboard-embed .action-btn:hover {
-    transform: none;
-}
-
-body.keyboard-embed .collapsible-section:has(.styling-section.collapsed) {
-    display: none;
-}
-
-body.keyboard-embed .styling-section:not(.collapsed) {
-    padding: 10px;
-}
-
-body.keyboard-embed .styling-grid {
-    gap: 10px;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    margin-top: 16px;
 }
 
 body.keyboard-embed .container {

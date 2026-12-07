@@ -292,9 +292,11 @@
     }
 
     var ACTION_CSS = [
-        '.c2t-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;}',
-        '.c2t-actions button{appearance:none;background:var(--tk-accent,#4DB6AC);color:#fff;border:0;border-radius:var(--tk-radius,8px);padding:6px 10px;min-height:36px;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
-        '.c2t-actions button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--tk-key-color,#fff);}',
+        '.c2t-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%;}',
+        '.c2t-actions button{appearance:none;background:#4CAF50;color:#fff;border:0;border-radius:6px;padding:12px 24px;font:inherit;font-size:16px;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}',
+        '.c2t-actions button:hover{background:#45a049;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.2);}',
+        '.c2t-caret{display:inline-block;font-size:12px;line-height:1;transition:transform .3s;}',
+        '.c2t-actions button[aria-expanded="false"] .c2t-caret{transform:rotate(-90deg);}',
         '.c2t-panel{display:none;margin:0 0 8px;padding:10px;border:1px solid var(--tk-key-border,#ccc);border-radius:var(--tk-radius,8px);background:var(--tk-key-bg,#fff);color:var(--tk-key-color,#3C4043);}',
         '.c2t-panel.open{display:block;}',
         '.c2t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 12px;}',
@@ -361,8 +363,8 @@
             '<button type="button" data-c2t="copy" title="Copy Text">📋 Copy Text</button>',
             '<button type="button" data-c2t="download" title="Download Image">⬇️ Download Image</button>',
             '<button type="button" data-c2t="copy-image" title="Copy as Image">🖼️ Copy as Image</button>',
-            '<button type="button" data-c2t="debug" title="Toggle Debug" aria-pressed="false">🐞 Debug</button>',
-            '<button type="button" data-c2t="styling" title="Apply Styling" aria-pressed="false" aria-expanded="false">🎨 Styling</button>'
+            '<button type="button" data-c2t="debug" title="Toggle Debug">🐞 Debug</button>',
+            '<button type="button" data-c2t="styling" title="Apply Styling" aria-expanded="false">🎨 Styling <span class="c2t-caret" aria-hidden="true">▼</span></button>'
         ].join('');
         container.appendChild(actions);
 
