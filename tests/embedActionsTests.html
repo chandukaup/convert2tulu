@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Embed action button tests</title>
+</head>
+<body>
+    <div id="output">Running tests...</div>
+    <div id="host"></div>
+    <textarea id="pageOutput" style="font-family: baravu_1, Arial, sans-serif;">k</textarea>
+    <script src="/js/outputActions.js"></script>
+    <script src="/js/watermark.js"></script>
+    <script src="/tulu-keyboard.js"></script>
+    <script src="/tulu-unicode-keyboard.js"></script>
+    <script>
+        const output = document.getElementById('output');
+        const lines = [];
+        let failed = 0;
+
+        function assert(condition, name, detail) {
+            if (condition) {
+                lines.push('PASS ' + name);
+            } else {
+                failed += 1;
+                lines.push('FAIL ' + name + (detail ? ' — ' + detail : ''));
+            }
+        }
+
+        function waitFor(fn, ms) {
+            const start = Date.now();
+            return new Promise((resolve, reject) => {
+                (function tick() {
+                    let value;
+                    try { value = fn(); } catch (err) { value = null; }
+                    if (value) return resolve(value);
+                    if (Date.now() - start > ms) return reject(new Error('timeout'));
+                    setTimeout(tick, 40);
+                })();
+            });
+        }
+
+        function buttonTexts(root) {
+            return Array.from(root.querySelectorAll('button')).map(button => button.textContent.trim());
+        }
+
+        async function testSharedActions() {
+            const host = document.createElement('div');
+            const node = document.createElement('div');
+            node.textContent = 'k';
+            node.style.width = '120px';
+            node.style.fontSize = '24px';
+            document.body.appendChild(node);
+            const api = Convert2TuluOutput.mountActionBar(host, {
+                getText: () => 'k',
+                getNode: () => node,
+                fonts: [{ value: 'baravu', label: 'Baravu' }],
+                getFont: () => 'baravu',
+                setFont: () => {},
+                debugText: () => 'debug-line'
+            });
+            document.body.appendChild(host);
+            const labels = buttonTexts(host);
+            assert(labels.includes('📋 Copy Text'), 'mount shows Copy Text', labels.join('|'));
+            assert(labels.includes('⬇️ Download Image'), 'mount shows Download Image');
+            assert(labels.includes('🖼️ Copy as Image'), 'mount shows Copy as Image');
+            assert(labels.includes('🐞 Debug'), 'mount shows Debug');
+            assert(labels.includes('🎨 Styling'), 'mount shows Styling');
+
+            const originalWrite = navigator.clipboard && navigator.clipboard.writeText
+                ? navigator.clipboard.writeText.bind(navigator.clipboard)
+                : null;
+            let wrote = '';
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText = (text) => {
+                    wrote = text;
+                    return Promise.resolve();
+                };
+            }
+            await Convert2TuluOutput.copyPlainText('oA');
+            assert(wrote === 'oA', 'copyPlainText uses the clipboard API', wrote);
+
+            if (navigator.clipboard) navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
+            let legacy = false;
+            const exec = document.execCommand.bind(document);
+            document.execCommand = (command) => {
+                if (command === 'copy') legacy = true;
+                return true;
+            };
+            await Convert2TuluOutput.copyPlainText('OA');
+            assert(legacy, 'copyPlainText falls back to execCommand');
+            document.execCommand = exec;
+            if (navigator.clipboard && originalWrite) navigator.clipboard.writeText = originalWrite;
+
+            const seen = {};
+            window.domtoimage = {
+                toPng(target, params) {
+                    seen.nodeInShadow = target.getRootNode() instanceof ShadowRoot;
+                    seen.text = target.value != null && target.tagName === 'TEXTAREA' ? target.value : target.textContent;
+                    seen.scale = params.style && params.style.transform;
+                    seen.width = params.width;
+                    seen.overflow = target.style.overflow;
+                    return Promise.resolve('data:image/png;base64,iVBORw0KGgo=');
+                },
+                toBlob() {
+                    return Promise.resolve(new Blob(['png'], { type: 'image/png' }));
+                }
+            };
+            const realStamp = window.stampConvert2TuluWatermark;
+            let stamped = 0;
+            window.stampConvert2TuluWatermark = (dataUrl, mime) => {
+                stamped += 1;
+                seen.mime = mime;
+                return Promise.resolve(dataUrl);
+            };
+            const page = document.getElementById('pageOutput');
+            page.style.width = '200px';
+            page.style.height = '80px';
+            const realClick = HTMLAnchorElement.prototype.click;
+            HTMLAnchorElement.prototype.click = function () {
+                if (this.download) {
+                    seen.download = this.download;
+                    return;
+                }
+                return realClick.call(this);
+            };
+            await Convert2TuluOutput.downloadOutputImage(page);
+            HTMLAnchorElement.prototype.click = realClick;
+            assert(seen.text === 'k', 'download captures the textarea value', seen.text);
+            assert(seen.scale === 'scale(1.5)', 'download scales by 1.5', seen.scale);
+            assert(seen.width === page.offsetWidth * 1.5, 'download width is 1.5 times the box', String(seen.width));
+            assert(seen.overflow === 'hidden', 'download hides overflow while capturing', seen.overflow);
+            assert(stamped === 1 && seen.mime === 'image/png', 'download stamps the watermark');
+            assert(seen.download === 'tulu-text.png', 'download file name is tulu-text.png', seen.download);
+            assert(page.style.height === '80px', 'download restores the textarea height', page.style.height);
+
+            const shadowHost = document.createElement('div');
+            const shadow = shadowHost.attachShadow({ mode: 'open' });
+            const inner = document.createElement('div');
+            inner.textContent = 'shadow-text';
+            inner.style.width = '80px';
+            inner.style.height = '40px';
+            shadow.appendChild(inner);
+            document.body.appendChild(shadowHost);
+            await Convert2TuluOutput.downloadOutputImage(inner);
+            assert(seen.text === 'shadow-text', 'shadow download captures the text', seen.text);
+            assert(seen.nodeInShadow === false, 'shadow download uses a light-DOM stand-in');
+
+            window.stampConvert2TuluWatermark = realStamp;
+            api.refreshDebug();
+        }
+
+        async function testElements() {
+            await customElements.whenDefined('tulu-keyboard');
+            await customElements.whenDefined('tulu-unicode-keyboard');
+
+            const hostStylesBefore = document.head.querySelectorAll('style[data-c2t-actions]').length;
+            const baravu = document.createElement('tulu-keyboard');
+            baravu.setAttribute('font-url', '/assets/fonts/baravu_1.ttf');
+            baravu.setAttribute('theme', 'light');
+            document.body.appendChild(baravu);
+            await waitFor(() => baravu.shadowRoot.querySelector('[data-c2t="copy"]'), 4000);
+            const baravuLabels = buttonTexts(baravu.shadowRoot);
+            assert(baravuLabels.includes('📋 Copy Text'), 'Baravu script embed shows Copy Text', baravuLabels.join('|'));
+            assert(baravuLabels.includes('⬇️ Download Image'), 'Baravu script embed shows Download Image');
+            assert(baravuLabels.includes('🖼️ Copy as Image'), 'Baravu script embed shows Copy as Image');
+            assert(baravuLabels.includes('🐞 Debug'), 'Baravu script embed shows Debug');
+            assert(baravuLabels.includes('🎨 Styling'), 'Baravu script embed shows Styling');
+            assert(baravuLabels.includes('🗑️ Clear'), 'Baravu script embed keeps Clear');
+            assert(baravu.shadowRoot.querySelector('style[data-c2t-actions]'), 'action CSS stays inside the shadow root');
+            assert(document.head.querySelectorAll('style[data-c2t-actions]').length === hostStylesBefore, 'script embed does not add action CSS to the host page');
+
+            const hidden = document.createElement('tulu-keyboard');
+            hidden.setAttribute('actions', 'hide');
+            hidden.setAttribute('font-url', '/assets/fonts/baravu_1.ttf');
+            document.body.appendChild(hidden);
+            await waitFor(() => hidden.shadowRoot.querySelector('[data-action="clear"]'), 4000);
+            assert(!hidden.shadowRoot.querySelector('[data-c2t="copy"]'), 'actions=hide leaves out Copy Text');
+
+            const unicode = document.createElement('tulu-unicode-keyboard');
+            unicode.setAttribute('theme', 'dark');
+            document.body.appendChild(unicode);
+            await waitFor(() => unicode.shadowRoot.querySelector('[data-c2t="download"]'), 4000);
+            assert(unicode.shadowRoot.querySelector('[data-c2t="copy-image"]'), 'Unicode script embed shows Copy as Image');
+            assert(!unicode.shadowRoot.querySelector('select'), 'Unicode styling has no font menu');
+            unicode.shadowRoot.querySelector('[data-c2t="styling"]').click();
+            assert(unicode.shadowRoot.querySelector('.c2t-panel.open'), 'Styling panel opens');
+
+            const attached = document.createElement('tulu-unicode-keyboard');
+            attached.setAttribute('target', '#pageOutput');
+            document.body.appendChild(attached);
+            await waitFor(() => attached.shadowRoot.querySelector('[data-action="clear"]'), 4000);
+            assert(!attached.shadowRoot.querySelector('[data-c2t="copy"]'), 'target hides the element buttons');
+        }
+
+        function iframeButtons(frame) {
+            const doc = frame.contentDocument;
+            const section = doc.getElementById('action-button-section');
+            const style = frame.contentWindow.getComputedStyle(section);
+            const text = section.textContent;
+            return {
+                text,
+                display: style.display,
+                copy: text.includes('Copy Text'),
+                download: text.includes('Download Image'),
+                image: text.includes('Copy as Image'),
+                debug: text.includes('Debug'),
+                styling: text.includes('Styling')
+            };
+        }
+
+        function testIframe(src, name) {
+            return new Promise((resolve) => {
+                const frame = document.createElement('iframe');
+                frame.src = src;
+                frame.width = '390';
+                frame.height = '960';
+                frame.onload = async () => {
+                    try {
+                        await waitFor(() => {
+                            const doc = frame.contentDocument;
+                            const section = doc && doc.getElementById('action-button-section');
+                            return section && section.textContent.includes('Copy Text') ? doc : null;
+                        }, 4000);
+                        const buttons = iframeButtons(frame);
+                        assert(buttons.display !== 'none', name + ' shows the action bar', buttons.display);
+                        assert(buttons.copy && buttons.download && buttons.image && buttons.debug && buttons.styling, name + ' has all five buttons');
+                    } catch (err) {
+                        assert(false, name + ' loaded the action bar', err.message);
+                    }
+                    resolve();
+                };
+                document.body.appendChild(frame);
+            });
+        }
+
+        function testIframeHidden(src, name) {
+            return new Promise((resolve) => {
+                const frame = document.createElement('iframe');
+                frame.src = src;
+                frame.onload = async () => {
+                    try {
+                        await waitFor(() => frame.contentDocument.getElementById('action-button-section'), 4000);
+                        const buttons = iframeButtons(frame);
+                        assert(buttons.display === 'none', name + ' hides the action bar', buttons.display);
+                    } catch (err) {
+                        assert(false, name + ' hid the action bar', err.message);
+                    }
+                    resolve();
+                };
+                document.body.appendChild(frame);
+            });
+        }
+
+        (async () => {
+            try {
+                await testSharedActions();
+                await testElements();
+                await testIframe('/tulukeyboard.html?embed=1&theme=light', 'Baravu iframe light');
+                await testIframe('/tulukeyboard.html?embed=1&theme=dark', 'Baravu iframe dark');
+                await testIframe('/tulukeyboard-unicode.html?embed=1&theme=light', 'Unicode iframe light');
+                await testIframe('/tulukeyboard-unicode.html?embed=1&theme=dark', 'Unicode iframe dark');
+                await testIframeHidden('/tulukeyboard.html?embed=1&actions=hide', 'Baravu actions=hide');
+                await testIframeHidden('/tulukeyboard-unicode.html?embed=1&actions=hide', 'Unicode actions=hide');
+                const full = document.createElement('iframe');
+                full.src = '/tulukeyboard.html';
+                await new Promise((resolve) => {
+                    full.onload = async () => {
+                        try {
+                            await waitFor(() => full.contentDocument.querySelector('[data-title="Copy Text"], #action-button-section'), 4000);
+                            const keyboard = full.contentDocument.querySelector('tulu-keyboard');
+                            await waitFor(() => keyboard && keyboard.shadowRoot && keyboard.shadowRoot.querySelector('[data-action="clear"]'), 4000);
+                            assert(keyboard && !keyboard.shadowRoot.querySelector('[data-c2t="copy"]'), 'full Baravu page does not duplicate embed buttons');
+                            assert(iframeButtons(full).display !== 'none', 'full Baravu page keeps its action bar');
+                        } catch (err) {
+                            assert(false, 'full Baravu page buttons', err.message);
+                        }
+                        resolve();
+                    };
+                    document.body.appendChild(full);
+                });
+            } catch (err) {
+                assert(false, 'test run', err && err.stack ? err.stack : String(err));
+            }
+            output.textContent = lines.join('\n');
+            document.body.dataset.failed = String(failed);
+            document.body.dataset.done = '1';
+        })();
+    </script>
+</body>
+</html>

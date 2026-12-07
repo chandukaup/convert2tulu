@@ -23,7 +23,8 @@ Light page (white or pale background, the usual case):
 <iframe
   src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"
   title="Tulu keyboard"
-  style="width: 100%; height: 840px; border: 0;"></iframe>
+  allow="clipboard-write"
+  style="width: 100%; height: 960px; border: 0;"></iframe>
 ```
 
 Tulu Unicode Keyboard, same size:
@@ -32,14 +33,17 @@ Tulu Unicode Keyboard, same size:
 <iframe
   src="https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light"
   title="Tulu Unicode Keyboard"
-  style="width: 100%; height: 840px; border: 0;"></iframe>
+  allow="clipboard-write"
+  style="width: 100%; height: 960px; border: 0;"></iframe>
 ```
 
 Remove `&theme=light` for the dark theme used on convert2tulu.com.
 
-`embed=1` hides the site header, footer, title, and download buttons. The frame is only the text box and the keys.
+`embed=1` hides the site header, footer, and title. The frame keeps the text box, the keys, and the same action buttons as the full keyboard: Copy Text, Download Image, Copy as Image, Debug, and Styling. Add `actions=hide` to the query to leave those buttons out.
 
-`width: 100%` fills the column it sits in. A page such as GlobalTuluva’s transliteration tool (a padded white card inside a `max-w-7xl` column, on a light background) can drop the iframe inside that card. Do not set a fixed pixel width. `height: 840px` fits the text box and every key row. Do not shrink it below 800px or the bottom row sits under the edge of the frame. The wide key layout stays one row of ten keys on a phone, so the height does not grow.
+`allow="clipboard-write"` lets Copy as Image use the clipboard from a cross-origin frame. Copy Text still tries `document.execCommand('copy')` when the clipboard API is blocked. If Copy as Image cannot write the clipboard, it downloads `tulu-text.png` instead.
+
+`width: 100%` fills the column it sits in. A page such as GlobalTuluva’s transliteration tool (a padded white card inside a `max-w-7xl` column, on a light background) can drop the iframe inside that card. Do not set a fixed pixel width. `height: 960px` fits the text box, the action buttons, and every key row. Do not shrink it below 920px or the bottom row sits under the edge of the frame. The wide key layout stays one row of ten keys on a phone. The action buttons wrap instead of stacking full-width, so the height does not grow.
 
 Optional query:
 
@@ -48,6 +52,7 @@ Optional query:
 | `embed` | `1` | Chrome-free keyboard. Required for the embed layout. |
 | `theme` | `light` or `dark` | `light` is the light theme. `dark`, or leaving `theme` out, is the dark theme. There is no system or auto value. |
 | `labels` | `tulu`, `kannada`, `iast` | Script printed on the keys. Output does not change. |
+| `actions` | `hide` | Leaves out Copy Text, Download Image, Copy as Image, Debug, and Styling. Leaving it out shows those buttons. |
 
 ### Read the text with postMessage
 
@@ -89,7 +94,7 @@ There is no other channel across origins. Do not read `contentWindow` from anoth
 
 The snippet below is the **Tulu Unicode Keyboard**. It does not need a font file. Set `theme="dark"` for the dark theme. For the Baravu keyboard, use the Baravu script later in this section. For the Poster Maker, use `<script src="https://convert2tulu.com/tulu-poster.js"></script>` and `<tulu-poster theme="light" preset="square" font-url="https://yoursite.example/fonts/baravu_1.ttf"></tulu-poster>`. That poster element also accepts `theme="auto"`, which follows the visitor’s system theme. The keyboards do not.
 
-One script. It loads `js/unicode/mapping.js`, `js/unicode/converter.js`, and `js/unicode/keyboardLogic.js` from the same origin, and it loads Mallige Unicode from that origin too. Mallige Unicode is SIL OFL 1.1. convert2tulu.com sends `Access-Control-Allow-Origin: *` for that font file.
+One script. It loads `js/outputActions.js`, `js/unicode/mapping.js`, `js/unicode/converter.js`, and `js/unicode/keyboardLogic.js` from the same origin, and it loads Mallige Unicode from that origin too. Mallige Unicode is SIL OFL 1.1. convert2tulu.com sends `Access-Control-Allow-Origin: *` for that font file. Download also loads `js/watermark.js` from that origin.
 
 ```html
 <script src="https://convert2tulu.com/tulu-unicode-keyboard.js"></script>
@@ -123,6 +128,9 @@ Put the script before any code that reads the element. If you need the API immed
 | `theme` | `light`, `dark` | light built-in colours |
 | `target` | CSS selector of your own output box | none (built-in box) |
 | `persist` | `localStorage` key | none |
+| `actions` | `show`, `hide` | `show` when the element has its own text box. Hidden when `target` is set, unless you set `show`. |
+
+The action buttons are Copy Text, Download Image, Copy as Image, Debug, and Styling. They sit in the element’s shadow tree, so their CSS does not meet the host page. Download saves `tulu-text.png`, the same watermarked image as the full site, drawn in Mallige Unicode.
 
 `layout="auto"` uses the wide arrangement from 600px of the element’s own width, and a sideways-scrolling vowel row below that. Give the element a container that is the full column width. Do not put it in a 200px sidebar.
 
@@ -148,7 +156,7 @@ Baravu fonts are not served to other sites. You host one `.ttf` or `.otf` from [
 
 `https://cdn.jsdelivr.net/gh/chandukaup/convert2tulu@v1.0.0/tulu-keyboard.js` is the pinned release of this Baravu element only. It does not include the Tulu Unicode keyboard.
 
-The script loads `js/baravu/` and `js/tulukeyboard/` from the same URL as itself.
+The script loads `js/outputActions.js`, `js/baravu/`, and `js/tulukeyboard/` from the same URL as itself. Download also loads `js/watermark.js` from that origin.
 
 | Attribute | Values | Default |
 |---|---|---|
@@ -160,6 +168,9 @@ The script loads `js/baravu/` and `js/tulukeyboard/` from the same URL as itself
 | `font-url` | Absolute URL of one Baravu-family font on your server | none. Required off convert2tulu.com. |
 | `target` | CSS selector of your own output box | none |
 | `persist` | `localStorage` key | none |
+| `actions` | `show`, `hide` | `show` when the element has its own text box. Hidden when `target` is set, unless you set `show`. |
+
+The action buttons match the Tulu Unicode element. Copy Text copies Baravu ASCII. Download saves `tulu-text.png` drawn in the Baravu font. That file only looks like Tulu where a Baravu font is installed, same as Download Image on the full keyboard page.
 
 `element.kannada` is the Kannada text. `element.baravu` is the Baravu ASCII. `element.clear()` empties it. The `change` event detail is `{ kannada, baravu }`.
 
@@ -167,7 +178,7 @@ With `font-url` set, the `font` attribute only names the CSS family. The glyphs 
 
 CSS variables are the same list as the Tulu Unicode element, plus `--tk-tulu-only-color` for the orange dot on Tulu-only vowels.
 
-To self-host, copy `tulu-keyboard.js`, `js/baravu/`, and `js/tulukeyboard/` into one directory and keep those relative paths. You still set `font-url`.
+To self-host, copy `tulu-keyboard.js`, `js/outputActions.js`, `js/watermark.js`, `js/baravu/`, and `js/tulukeyboard/` into one directory and keep those relative paths. You still set `font-url`.
 
 ## Fonts and credit
 
@@ -184,8 +195,8 @@ Paste this section into Claude, Grok, or Cursor and follow it. Do not invent a t
 1. Decide which keyboard the page needs.
    - The visitor must paste the result into Word, a phone, or another site as Tulu script: use the Tulu Unicode iframe.
    - The visitor only needs the letters to look like Tulu inside this page, and they need the open e, long open e, or short u keys: use the Baravu iframe.
-2. Put the matching iframe from the top of this file inside the page’s content column. Keep `style="width: 100%; height: 840px; border: 0;"`. On a light page, keep `&theme=light`. On a dark page, delete `&theme=light`.
-3. Do not set a width in pixels. Do not wrap the iframe in a fixed 320px box.
+2. Put the matching iframe from the top of this file inside the page’s content column. Keep `allow="clipboard-write"` and `style="width: 100%; height: 960px; border: 0;"`. On a light page, keep `&theme=light`. On a dark page, delete `&theme=light`. The action buttons are already in the frame. Add `&actions=hide` only when the host page supplies its own copy and download controls.
+3. Do not set a width in pixels. Do not wrap the iframe in a fixed 320px box. Do not shrink the height below 920px.
 4. To store what was typed, add the `message` listener from this file for that keyboard. Reject every message whose `event.origin` is not `https://convert2tulu.com`. Read `data.text` for Tulu Unicode. Read `data.kannada` and `data.baravu` for Baravu. Do not treat `data.baravu` as Unicode.
 5. Do not add keys or characters for `oA`, `OA`, or `XAuAX` on the Tulu Unicode keyboard. Unicode 18 has no code point for them. Do not map them to U+1138B (EE) or U+11384 (U).
 6. Use the script tag only when the iframe cannot be used.
