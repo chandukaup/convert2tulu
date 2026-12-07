@@ -80,12 +80,21 @@
         .tool { border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px); }
         .seg button[aria-pressed="true"] { background: var(--tk-accent, #4DB6AC); color: #fff; }
         .output {
-            min-height: 120px; max-height: 40vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+            display: block; width: 100%; box-sizing: border-box; resize: none;
+            min-height: 120px; max-height: 40vh; overflow-y: auto;
             padding: 12px; margin-bottom: var(--tk-gap, 6px);
             background: var(--tk-output-bg, #fff); color: var(--tk-output-color, #222);
             border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px);
-            font-family: ${FONT_STACK}; font-size: var(--tk-output-size, 28px); line-height: 1.7;
+            font: inherit; font-family: ${FONT_STACK}; font-size: var(--tk-output-size, 28px); line-height: 1.7;
+            cursor: text;
+            caret-color: var(--tk-caret, #00838f);
         }
+        :host([theme="dark"]) .output { caret-color: var(--tk-caret, #26c6da); }
+        .output::placeholder {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            color: rgba(0, 0, 0, 0.45);
+        }
+        :host([theme="dark"]) .output::placeholder { color: rgba(255, 255, 255, 0.5); }
         .keyboard {
             --gap: var(--tk-gap, 6px);
             --unit: calc((100% - 9 * var(--gap)) / 10);
@@ -146,7 +155,9 @@
             this.attachShadow({ mode: 'open' });
             this.shadowRoot.innerHTML = `
                 <style>${STYLES}</style>
-                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu Unicode text"></div>
+                <textarea class="output" part="output" aria-label="Tulu Unicode text" aria-readonly="true"
+                    placeholder="Tap the keys below…" autocomplete="off" autocorrect="off" spellcheck="false"
+                    inputmode="none"></textarea>
                 <div class="toolbar" part="toolbar"></div>
                 <div class="keyboard" part="keyboard"></div>
                 <div class="action-row" part="actions"></div>
@@ -283,13 +294,27 @@
             if (window.Convert2TuluOutput) Convert2TuluOutput.registerCaptureFont('Mallige Unicode', FONT_URL);
         }
 
+        _field() {
+            return this._target || this._output;
+        }
+
+        // document.activeElement is the host while focus is inside the shadow tree.
+        _fieldFocused(el) {
+            const node = el || this._field();
+            if (!node) return false;
+            const root = node.getRootNode();
+            return root instanceof ShadowRoot ? root.activeElement === node : document.activeElement === node;
+        }
+
         _detachTargetListeners() {
-            if (!this._target) return;
-            this._target.removeEventListener('keydown', this._onKeydown);
-            this._target.removeEventListener('beforeinput', this._onTargetBeforeInput);
-            this._target.removeEventListener('paste', this._onTargetPaste);
+            const el = this._boundField;
+            if (!el) return;
+            el.removeEventListener('keydown', this._onKeydown);
+            el.removeEventListener('beforeinput', this._onTargetBeforeInput);
+            el.removeEventListener('paste', this._onTargetPaste);
             ['click', 'keyup', 'select'].forEach(type =>
-                this._target.removeEventListener(type, this._onTargetCaret));
+                el.removeEventListener(type, this._onTargetCaret));
+            this._boundField = null;
         }
 
         _attachTarget() {
@@ -297,22 +322,23 @@
             const selector = this.getAttribute('target');
             this._target = selector ? document.querySelector(selector) : null;
             if (selector && !this._target) console.warn(`tulu-unicode-keyboard: no element matches target "${selector}"`);
-            if (this._target) {
-                this._target.addEventListener('keydown', this._onKeydown);
-                this._target.addEventListener('beforeinput', this._onTargetBeforeInput);
-                this._target.addEventListener('paste', this._onTargetPaste);
-                ['click', 'keyup', 'select'].forEach(type =>
-                    this._target.addEventListener(type, this._onTargetCaret));
-            }
-            this._output.hidden = Boolean(this._target);
+            if (this._output) this._output.hidden = Boolean(this._target);
+            const field = this._field();
+            if (!field) return;
+            this._boundField = field;
+            field.addEventListener('keydown', this._onKeydown);
+            field.addEventListener('beforeinput', this._onTargetBeforeInput);
+            field.addEventListener('paste', this._onTargetPaste);
+            ['click', 'keyup', 'select'].forEach(type =>
+                field.addEventListener(type, this._onTargetCaret));
         }
 
         _selection() {
-            const el = this._target;
+            const el = this._field();
             if (el && 'selectionStart' in el) {
                 const start = el.selectionStart;
                 const end = el.selectionEnd;
-                if (document.activeElement === el || start !== end) {
+                if (this._fieldFocused(el) || start !== end) {
                     return { start, end };
                 }
             }
@@ -321,8 +347,9 @@
         }
 
         _onTargetCaret() {
-            if (!this._target || !('selectionStart' in this._target)) return;
-            this._caretIndex = this._target.selectionStart;
+            const el = this._field();
+            if (!el || !('selectionStart' in el)) return;
+            this._caretIndex = el.selectionStart;
             this._renderKeys();
         }
 
@@ -368,9 +395,16 @@
             this._setText(result.text, result.caret);
         }
 
+        _focusField(el) {
+            if (this._fieldFocused(el)) return;
+            // A key press should bring the caret back, including after the visitor
+            // used a button elsewhere on the page.
+            el.focus({ preventScroll: true });
+        }
+
         _restoreCaret(offset) {
-            const el = this._target;
-            if (!el) return;
+            const el = this._field();
+            if (!el || !('setSelectionRange' in el)) return;
             const place = () => {
                 try {
                     el.setSelectionRange(offset, offset);
@@ -379,9 +413,12 @@
                 }
                 if (offset >= el.value.length) el.scrollTop = el.scrollHeight;
             };
-            if (document.activeElement !== el) el.focus({ preventScroll: true });
+            this._focusField(el);
             place();
-            requestAnimationFrame(place);
+            requestAnimationFrame(() => {
+                this._focusField(el);
+                place();
+            });
         }
 
         _onClick(event) {
@@ -432,6 +469,7 @@
         }
 
         _onKeydown(event) {
+            if (event.currentTarget !== this) event.stopPropagation();
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             const K = TuluUnicodeLogic;
             if (event.key === 'Backspace') {
@@ -460,11 +498,12 @@
                 queueMicrotask(() => this._onTargetCaret());
                 return;
             }
-            if (event.target === this._target && event.key.length === 1) event.preventDefault();
+            const field = this._field();
+            if (event.target === field && event.key.length === 1) event.preventDefault();
         }
 
         _render() {
-            const output = this._target || this._output;
+            const output = this._field();
             if ('value' in output) {
                 output.value = this._text;
                 this._restoreCaret(this._caretIndex);

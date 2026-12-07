@@ -99,12 +99,35 @@
         }
         .tool { border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px); }
         .seg button[aria-pressed="true"] { background: var(--tk-accent, #4DB6AC); color: #fff; }
-        .output {
-            min-height: 120px; max-height: 40vh; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
-            padding: 12px; margin-bottom: var(--tk-gap, 6px);
+        .output { position: relative; margin-bottom: var(--tk-gap, 6px); }
+        .field {
+            display: block; width: 100%; box-sizing: border-box; resize: none;
+            min-height: 120px; max-height: 40vh; overflow-y: auto;
+            padding: 12px;
             background: var(--tk-output-bg, #fff); color: var(--tk-output-color, #222);
             border: 1px solid var(--tk-key-border, #ccc); border-radius: var(--tk-radius, 8px);
-            font-size: var(--tk-output-size, 24px);
+            font: inherit; font-size: var(--tk-output-size, 24px); line-height: 1.6;
+            cursor: text;
+            caret-color: transparent;
+        }
+        .field::placeholder {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            color: rgba(0, 0, 0, 0.45);
+        }
+        :host([theme="dark"]) .field::placeholder { color: rgba(255, 255, 255, 0.5); }
+        .caret {
+            position: absolute; width: 2px; margin-left: -1px;
+            background: var(--tk-caret, #00838f);
+            pointer-events: none; z-index: 2; border-radius: 1px;
+            animation: tk-caret-blink 1s step-end infinite;
+            display: none;
+        }
+        :host([theme="dark"]) .caret { background: var(--tk-caret, #26c6da); }
+        @keyframes tk-caret-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .caret-mirror {
+            position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none;
+            white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word;
+            box-sizing: border-box;
         }
         .keyboard {
             --gap: var(--tk-gap, 6px);
@@ -178,7 +201,11 @@
             this.attachShadow({ mode: 'open' });
             this.shadowRoot.innerHTML = `
                 <style>${STYLES}</style>
-                <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu text"></div>
+                <div class="output">
+                    <textarea class="field" part="output" aria-label="Tulu text" aria-readonly="true"
+                        placeholder="Tap the keys below…" autocomplete="off" autocorrect="off" spellcheck="false"
+                        inputmode="none"></textarea>
+                </div>
                 <div class="toolbar" part="toolbar"></div>
                 <div class="keyboard" part="keyboard"></div>
                 <div class="action-row" part="actions"></div>
@@ -187,15 +214,14 @@
             this._toolbar = this.shadowRoot.querySelector('.toolbar');
             this._actionRow = this.shadowRoot.querySelector('.action-row');
             this._panels = this.shadowRoot.querySelector('.action-panels');
-            this._output = this.shadowRoot.querySelector('.output');
+            this._outputWrap = this.shadowRoot.querySelector('.output');
+            this._output = this.shadowRoot.querySelector('.field');
             this._keyboard = this.shadowRoot.querySelector('.keyboard');
 
             this.shadowRoot.addEventListener('click', event => this._onClick(event));
             this.shadowRoot.addEventListener('mousedown', event => {
-                if (event.target.closest('.c2t-actions button')) event.preventDefault();
-                if (this._target && event.target.closest('button[data-action]')) {
-                    event.preventDefault();
-                }
+                // Keep the caret in the text box. A key button would otherwise take focus and hide it.
+                if (event.target.closest('.c2t-actions button, button[data-action]')) event.preventDefault();
             });
             this._keyboard.addEventListener('pointerdown', event => this._showPreview(event));
             ['pointerup', 'pointercancel', 'pointerleave'].forEach(type =>
@@ -342,19 +368,37 @@
                 const fontUrl = explicit || (sameOrigin ? new URL(FONT_FILES[font], SCRIPT_BASE).href : '');
                 if (fontUrl) Convert2TuluOutput.registerCaptureFont(family, fontUrl);
             }
-            document.fonts.load(`16px '${family}'`).then(() => this._renderKeys());
+            document.fonts.load(`16px '${family}'`).then(() => {
+                if (!this._ready) return;
+                this._renderKeys();
+                this._updateCaretMarker();
+            });
+        }
+
+        _field() {
+            return this._target || this._output;
+        }
+
+        // document.activeElement is the host while focus is inside the shadow tree.
+        _fieldFocused(el) {
+            const node = el || this._field();
+            if (!node) return false;
+            const root = node.getRootNode();
+            return root instanceof ShadowRoot ? root.activeElement === node : document.activeElement === node;
         }
 
         _detachTargetListeners() {
-            if (!this._target) return;
-            this._target.removeEventListener('keydown', this._onKeydown);
-            this._target.removeEventListener('beforeinput', this._onTargetBeforeInput);
-            this._target.removeEventListener('paste', this._onTargetPaste);
-            this._target.removeEventListener('scroll', this._onTargetScroll);
-            this._target.removeEventListener('focus', this._onTargetFocus);
-            this._target.removeEventListener('blur', this._onTargetBlur);
+            const el = this._boundField;
+            if (!el) return;
+            el.removeEventListener('keydown', this._onKeydown);
+            el.removeEventListener('beforeinput', this._onTargetBeforeInput);
+            el.removeEventListener('paste', this._onTargetPaste);
+            el.removeEventListener('scroll', this._onTargetScroll);
+            el.removeEventListener('focus', this._onTargetFocus);
+            el.removeEventListener('blur', this._onTargetBlur);
             ['click', 'keyup', 'select'].forEach(type =>
-                this._target.removeEventListener(type, this._onTargetCaret));
+                el.removeEventListener(type, this._onTargetCaret));
+            this._boundField = null;
         }
 
         _attachTarget() {
@@ -362,38 +406,37 @@
             const selector = this.getAttribute('target');
             this._target = selector ? document.querySelector(selector) : null;
             if (selector && !this._target) console.warn(`tulu-keyboard: no element matches target "${selector}"`);
-            if (this._target) {
-                this._target.addEventListener('keydown', this._onKeydown);
-                this._target.addEventListener('beforeinput', this._onTargetBeforeInput);
-                this._target.addEventListener('paste', this._onTargetPaste);
-                this._target.addEventListener('scroll', this._onTargetScroll);
-                this._target.addEventListener('focus', this._onTargetFocus);
-                this._target.addEventListener('blur', this._onTargetBlur);
-                ['click', 'keyup', 'select'].forEach(type =>
-                    this._target.addEventListener(type, this._onTargetCaret));
-                this._setupCaretMarker();
-            } else {
-                this._hideCaretMarker();
-            }
-            this._output.hidden = Boolean(this._target);
+            if (this._outputWrap) this._outputWrap.hidden = Boolean(this._target);
+            const field = this._field();
+            if (!field) return;
+            this._boundField = field;
+            field.addEventListener('keydown', this._onKeydown);
+            field.addEventListener('beforeinput', this._onTargetBeforeInput);
+            field.addEventListener('paste', this._onTargetPaste);
+            field.addEventListener('scroll', this._onTargetScroll);
+            field.addEventListener('focus', this._onTargetFocus);
+            field.addEventListener('blur', this._onTargetBlur);
+            ['click', 'keyup', 'select'].forEach(type =>
+                field.addEventListener(type, this._onTargetCaret));
+            this._setupCaretMarker(field);
         }
 
-        _setupCaretMarker() {
-            if (!this._target) return;
-            const wrap = this._target.parentElement;
+        _setupCaretMarker(field) {
+            if (this._caretMarker) this._caretMarker.remove();
+            if (this._caretMirror) this._caretMirror.remove();
+            this._caretMarker = null;
+            this._caretMirror = null;
+            const wrap = field && field.parentElement;
             if (!wrap) return;
-            wrap.classList.add('tulu-output-wrap');
-            if (!this._caretMarker) {
-                this._caretMarker = document.createElement('div');
-                this._caretMarker.className = 'tulu-keyboard-caret-marker';
-                this._caretMarker.setAttribute('aria-hidden', 'true');
-                wrap.appendChild(this._caretMarker);
-            }
-            if (!this._caretMirror) {
-                this._caretMirror = document.createElement('div');
-                this._caretMirror.className = 'tulu-keyboard-caret-mirror';
-                wrap.appendChild(this._caretMirror);
-            }
+            const internal = field === this._output;
+            if (!internal) wrap.classList.add('tulu-output-wrap');
+            this._caretMarker = document.createElement('div');
+            this._caretMarker.className = internal ? 'caret' : 'tulu-keyboard-caret-marker';
+            this._caretMarker.setAttribute('aria-hidden', 'true');
+            wrap.appendChild(this._caretMarker);
+            this._caretMirror = document.createElement('div');
+            this._caretMirror.className = internal ? 'caret-mirror' : 'tulu-keyboard-caret-mirror';
+            wrap.appendChild(this._caretMirror);
         }
 
         _hideCaretMarker() {
@@ -401,8 +444,8 @@
         }
 
         _syncCaretMirrorSize() {
-            if (!this._target || !this._caretMirror) return;
-            const el = this._target;
+            const el = this._field();
+            if (!el || !this._caretMirror) return;
             const style = getComputedStyle(el);
             const mirror = this._caretMirror;
             mirror.style.left = `${el.offsetLeft}px`;
@@ -445,16 +488,17 @@
         }
 
         _updateCaretMarker() {
-            if (!this._caretMarker || !this._target || document.activeElement !== this._target) {
+            const el = this._field();
+            if (!this._caretMarker || !el || !this._fieldFocused(el)) {
                 this._hideCaretMarker();
                 return;
             }
-            if (this._target.selectionStart !== this._target.selectionEnd) {
+            if (el.selectionStart !== el.selectionEnd) {
                 this._hideCaretMarker();
                 return;
             }
-            const index = this._target.selectionStart;
-            const pos = this._measureTargetCaret(this._target, index);
+            const index = el.selectionStart;
+            const pos = this._measureTargetCaret(el, index);
             if (!pos) return;
             this._caretMarker.style.display = 'block';
             this._caretMarker.style.left = `${pos.left}px`;
@@ -471,17 +515,19 @@
         }
 
         _targetSelectionRange() {
-            if (this._target && document.activeElement === this._target &&
-                'selectionStart' in this._target &&
-                this._target.selectionEnd > this._target.selectionStart) {
-                return { start: this._target.selectionStart, end: this._target.selectionEnd };
+            const el = this._field();
+            if (el && this._fieldFocused(el) &&
+                'selectionStart' in el &&
+                el.selectionEnd > el.selectionStart) {
+                return { start: el.selectionStart, end: el.selectionEnd };
             }
             return null;
         }
 
         _baravuCaretOffset() {
-            if (this._target && document.activeElement === this._target && 'selectionStart' in this._target) {
-                return this._target.selectionStart;
+            const el = this._field();
+            if (el && this._fieldFocused(el) && 'selectionStart' in el) {
+                return el.selectionStart;
             }
             const k = typeof this._caretKannada === 'number' ? this._caretKannada : this._kannada.length;
             return this._kannadaIndexToBaravuOffset(this._kannada, k);
@@ -503,15 +549,17 @@
             if (range) {
                 return L.deleteBaravuRange(text, range.start, range.end, convertKannadaToASCII);
             }
-            if (this._target) {
+            const field = this._field();
+            if (field && 'selectionStart' in field) {
                 return L.deleteBaravuCharBefore(text, this._baravuCaretOffset(), convertKannadaToASCII);
             }
             return L.deleteBeforeIndex(text, this._activeKannadaCaret());
         }
 
         _activeKannadaCaret() {
-            if (this._target && document.activeElement === this._target && 'selectionStart' in this._target) {
-                const k = this._baravuOffsetToKannadaIndex(this._kannada, this._target.selectionStart);
+            const el = this._field();
+            if (el && this._fieldFocused(el) && 'selectionStart' in el) {
+                const k = this._baravuOffsetToKannadaIndex(this._kannada, el.selectionStart);
                 this._caretKannada = k;
                 return k;
             }
@@ -521,9 +569,18 @@
             return this._kannada.length;
         }
 
+        _focusField(el, atEnd) {
+            if (this._fieldFocused(el)) return;
+            // A key press should bring the caret back, including after the visitor
+            // used a button elsewhere on the page. The built-in box does not scroll
+            // the host page; an outside text box keeps the previous scroll behaviour.
+            const preventScroll = el === this._output ? true : !atEnd;
+            el.focus({ preventScroll });
+        }
+
         _restoreTargetCaret(offset, atEnd) {
-            if (!this._target) return;
-            const el = this._target;
+            const el = this._field();
+            if (!el || !('setSelectionRange' in el)) return;
             if (this._caretRaf != null) {
                 cancelAnimationFrame(this._caretRaf);
                 this._caretRaf = null;
@@ -538,7 +595,7 @@
             this._updateCaretMarker();
             this._caretRaf = requestAnimationFrame(() => {
                 this._caretRaf = null;
-                if (document.activeElement !== el) el.focus({ preventScroll: !atEnd });
+                this._focusField(el, atEnd);
                 try {
                     el.setSelectionRange(offset, offset);
                 } catch {
@@ -550,8 +607,9 @@
         }
 
         _onTargetCaret() {
-            if (!this._target || !('selectionStart' in this._target)) return;
-            const k = this._baravuOffsetToKannadaIndex(this._kannada, this._target.selectionStart);
+            const el = this._field();
+            if (!el || !('selectionStart' in el)) return;
+            const k = this._baravuOffsetToKannadaIndex(this._kannada, el.selectionStart);
             this._pendingCaretKannada = k;
             this._caretKannada = k;
             this._renderKeys();
@@ -610,8 +668,10 @@
         }
 
         _onKeydown(event) {
+            if (event.currentTarget !== this) event.stopPropagation();
+            const field = this._field();
             const nav = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'];
-            if (event.target === this._target && nav.includes(event.key)) {
+            if (event.target === field && nav.includes(event.key)) {
                 queueMicrotask(() => this._onTargetCaret());
                 return;
             }
@@ -626,7 +686,7 @@
                 this._edit(edits[event.key]);
                 return;
             }
-            if (event.target === this._target && event.key.length === 1) {
+            if (event.target === field && event.key.length === 1) {
                 event.preventDefault();
             }
         }
@@ -634,27 +694,18 @@
         _render() {
             if (!this._ready) return;
             const baravu = this.baravu;
-            const output = this._target || this._output;
+            const output = this._field();
             const caretK = this._pendingCaretKannada != null
                 ? this._pendingCaretKannada
                 : this._kannada.length;
             this._pendingCaretKannada = null;
             this._caretKannada = caretK;
-            if ('value' in output) {
+            if (output && 'value' in output) {
                 output.value = baravu;
                 const offset = this._kannadaIndexToBaravuOffset(this._kannada, caretK);
                 const atEnd = caretK >= this._kannada.length;
-                if (this._target) {
-                    this._restoreTargetCaret(offset, atEnd);
-                } else {
-                    try {
-                        output.setSelectionRange(offset, offset);
-                    } catch {
-                        /* not focused */
-                    }
-                    if (atEnd) output.scrollTop = output.scrollHeight;
-                }
-            } else {
+                this._restoreTargetCaret(offset, atEnd);
+            } else if (output) {
                 output.textContent = baravu;
             }
             this._renderToolbar();
