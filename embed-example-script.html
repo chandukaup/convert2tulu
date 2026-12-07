@@ -15,7 +15,7 @@
     <div id="header"></div>
     <div class="container">
         <h1 class="tool-heading">Option 2 - Script tag</h1>
-        <p class="unicode-note">This page places the tool in the page with a custom element. <code>theme="light"</code> and <code>theme="dark"</code> match the iframe. The keyboards have no system theme. The Poster Maker also accepts <code>theme="auto"</code>. Baravu and the Poster Maker need a Baravu font on your own server. This demo points <code>font-url</code> at the file on this site. The snippet tells you to replace that address. The Tulu Unicode Keyboard does not need a font file.</p>
+        <p class="unicode-note">This page places the tool in the page with a custom element. <code>theme="light"</code> and <code>theme="dark"</code> match the iframe. The keyboards have no system theme. Each keyboard shows Copy Text, Download Image, Copy as Image, Debug, and Styling unless <code>actions="hide"</code> is set. The Poster Maker also accepts <code>theme="auto"</code>. Baravu and the Poster Maker need a Baravu font on your own server. This demo points <code>font-url</code> at the file on this site. The snippet tells you to replace that address. The Tulu Unicode Keyboard does not need a font file.</p>
         <div class="embed-choice" role="group" aria-label="Embedded tool">
             <button type="button" data-tool="baravu" aria-pressed="true">Baravu Keyboard</button>
             <button type="button" data-tool="unicode" aria-pressed="false">Tulu Unicode Keyboard</button>
@@ -37,8 +37,8 @@
     <div id="footer"></div>
     <script src="/js/components.js?v=1.05"></script>
     <script src="/js/common.js?v=1.06"></script>
-    <script src="/tulu-keyboard.js?v=1.03"></script>
-    <script src="/tulu-unicode-keyboard.js?v=1.02"></script>
+    <script src="/tulu-keyboard.js?v=1.05"></script>
+    <script src="/tulu-unicode-keyboard.js?v=1.04"></script>
     <script src="/tulu-poster.js?v=1.06"></script>
     <script>
         document.getElementById('header').innerHTML = renderHeader();

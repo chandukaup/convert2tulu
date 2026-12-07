@@ -14,7 +14,7 @@
     <div id="header"></div>
     <div class="container">
         <h1 class="tool-heading">Option 1 - Iframe</h1>
-        <p class="unicode-note">This page embeds the tools in an iframe, the same way another site would. The buttons switch which tool is in the frame. Light and Dark use the <code>theme</code> query. There is no system theme. The snippet is the public address. This page loads the <code>.html</code> file on the current server so a local copy works too.</p>
+        <p class="unicode-note">This page embeds the tools in an iframe, the same way another site would. The buttons switch which tool is in the frame. Light and Dark use the <code>theme</code> query. There is no system theme. Keyboard frames include Copy Text, Download Image, Copy as Image, Debug, and Styling. <code>allow="clipboard-write"</code> is on the frame. The snippet is the public address. This page loads the <code>.html</code> file on the current server so a local copy works too.</p>
         <div class="embed-choice" role="group" aria-label="Embedded tool">
             <button type="button" data-tool="baravu" aria-pressed="true">Baravu Keyboard</button>
             <button type="button" data-tool="unicode" aria-pressed="false">Tulu Unicode Keyboard</button>
@@ -24,7 +24,7 @@
             <button type="button" data-theme="light" aria-pressed="true">Light</button>
             <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
         </div>
-        <iframe id="embedFrame" class="embed-demo-frame" title="Tulu keyboard" style="height: 840px;"></iframe>
+        <iframe id="embedFrame" class="embed-demo-frame" title="Tulu keyboard" allow="clipboard-write" style="height: 1000px;"></iframe>
         <h2 class="embed-snippet-title">Snippet</h2>
         <pre id="embedSnippet" class="embed-snippet"></pre>
         <div class="embed-actions">
@@ -41,8 +41,8 @@
         document.getElementById('footer').innerHTML = renderFooter();
 
         const TOOLS = {
-            baravu: { file: '/tulukeyboard.html', path: '/tulukeyboard', title: 'Tulu keyboard', height: 840 },
-            unicode: { file: '/tulukeyboard-unicode.html', path: '/tulukeyboard-unicode', title: 'Tulu Unicode Keyboard', height: 840 },
+            baravu: { file: '/tulukeyboard.html', path: '/tulukeyboard', title: 'Tulu keyboard', height: 1000 },
+            unicode: { file: '/tulukeyboard-unicode.html', path: '/tulukeyboard-unicode', title: 'Tulu Unicode Keyboard', height: 1000 },
             poster: { file: '/poster.html', path: '/poster', title: 'Tulu Poster Maker', height: 980 }
         };
         let tool = 'baravu';
@@ -55,7 +55,7 @@
             frame.title = item.title;
             frame.style.height = item.height + 'px';
             frame.src = item.file + '?embed=1&theme=' + theme;
-            snippet.textContent = '<iframe\n  src="https://convert2tulu.com' + item.path + '?embed=1&theme=' + theme + '"\n  title="' + item.title + '"\n  style="width: 100%; height: ' + item.height + 'px; border: 0;"></iframe>';
+            snippet.textContent = '<iframe\n  src="https://convert2tulu.com' + item.path + '?embed=1&theme=' + theme + '"\n  title="' + item.title + '"\n  allow="clipboard-write"\n  style="width: 100%; height: ' + item.height + 'px; border: 0;"></iframe>';
             document.querySelectorAll('[data-tool]').forEach(button => {
                 button.setAttribute('aria-pressed', button.dataset.tool === tool);
             });

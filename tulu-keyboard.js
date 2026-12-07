@@ -14,6 +14,9 @@
         font-url      URL of a Baravu font file to use instead of a font already on the page
         target        CSS selector of an existing output box to write into
         persist       localStorage key; when set, the text survives a page refresh
+        actions       show | hide             Copy Text, Download Image, Copy as Image, Debug, Styling.
+                                              Default show when this element owns the text box.
+                                              Hidden when target is set, unless actions="show".
 
     Properties: el.kannada (read/write), el.baravu (read-only), el.clear()
     Events:     "change" with detail { kannada, baravu } after every edit
@@ -26,6 +29,7 @@
     const SCRIPT_BASE = new URL('.', SCRIPT_URL);
 
     const DEPENDENCIES = [
+        { path: 'js/outputActions.js', loaded: () => typeof Convert2TuluOutput !== 'undefined' },
         { path: 'js/baravu/mapping.js', loaded: () => typeof KB_CONSONANTS_MAPPING !== 'undefined' },
         { path: 'js/baravu/converter.js', loaded: () => typeof convertKannadaToASCII === 'function' },
         { path: 'js/tulukeyboard/logic.js', loaded: () => typeof TuluKeyboardLogic !== 'undefined' }
@@ -83,6 +87,8 @@
             outline: none;
         }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-bottom: var(--tk-gap, 6px); }
+        .action-row { margin: 16px 0 0; }
+        .action-row:empty { display: none; margin: 0; }
         .tools { display: flex; gap: 6px; margin-left: auto; }
         .group { display: flex; align-items: center; gap: 6px; }
         .caption { font-size: 13px; opacity: 0.75; }
@@ -157,7 +163,7 @@
 
     class TuluKeyboard extends HTMLElement {
         static get observedAttributes() {
-            return ['labels', 'label-switch', 'layout', 'font', 'font-url', 'target', 'theme'];
+            return ['labels', 'label-switch', 'layout', 'font', 'font-url', 'target', 'theme', 'actions'];
         }
 
         constructor() {
@@ -172,16 +178,21 @@
             this.attachShadow({ mode: 'open' });
             this.shadowRoot.innerHTML = `
                 <style>${STYLES}</style>
-                <div class="toolbar" part="toolbar"></div>
                 <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu text"></div>
+                <div class="toolbar" part="toolbar"></div>
                 <div class="keyboard" part="keyboard"></div>
+                <div class="action-row" part="actions"></div>
+                <div class="action-panels"></div>
             `;
             this._toolbar = this.shadowRoot.querySelector('.toolbar');
+            this._actionRow = this.shadowRoot.querySelector('.action-row');
+            this._panels = this.shadowRoot.querySelector('.action-panels');
             this._output = this.shadowRoot.querySelector('.output');
             this._keyboard = this.shadowRoot.querySelector('.keyboard');
 
             this.shadowRoot.addEventListener('click', event => this._onClick(event));
             this.shadowRoot.addEventListener('mousedown', event => {
+                if (event.target.closest('.c2t-actions button')) event.preventDefault();
                 if (this._target && event.target.closest('button[data-action]')) {
                     event.preventDefault();
                 }
@@ -325,6 +336,12 @@
             this._output.style.fontFamily = stack;
             if (this._target) this._target.style.fontFamily = stack;
             this.style.setProperty('--tk-baravu-font', stack);
+            if (window.Convert2TuluOutput) {
+                const explicit = this.getAttribute('font-url');
+                const sameOrigin = location.origin === SCRIPT_BASE.origin;
+                const fontUrl = explicit || (sameOrigin ? new URL(FONT_FILES[font], SCRIPT_BASE).href : '');
+                if (fontUrl) Convert2TuluOutput.registerCaptureFont(family, fontUrl);
+            }
             document.fonts.load(`16px '${family}'`).then(() => this._renderKeys());
         }
 
@@ -582,7 +599,9 @@
                     this._applyFont();
                     break;
                 case 'copy':
-                    navigator.clipboard.writeText(this.baravu).catch(() => console.warn('tulu-keyboard: copy failed'));
+                    if (window.Convert2TuluOutput) {
+                        Convert2TuluOutput.copyPlainText(this.baravu).catch(() => console.warn('tulu-keyboard: copy failed'));
+                    }
                     break;
                 case 'clear':
                     if (this._kannada && confirm('Clear all text?')) this.clear();
@@ -642,18 +661,81 @@
             this._renderKeys();
         }
 
+        _actionsMode() {
+            const value = (this.getAttribute('actions') || '').toLowerCase();
+            if (value === 'hide' || value === '0' || value === 'false') return 'hide';
+            if (value === 'show' || value === '1' || value === 'true') return 'show';
+            return this._target ? 'hide' : 'show';
+        }
+
+        _syncLabelSwitch() {
+            const show = this.getAttribute('label-switch') !== 'hide';
+            let group = this._toolbar.querySelector(':scope > .group');
+            if (!show) {
+                if (group) group.remove();
+                return;
+            }
+            const options = [['tulu', 'Tulu'], ['kannada', 'ಕನ್ನಡ'], ['iast', 'IAST']];
+            if (!group) {
+                group = document.createElement('div');
+                group.className = 'group';
+                group.innerHTML = `<span class="caption">Key labels:</span><div class="seg" role="group" aria-label="Key labels">${options.map(([value, text]) => `<button type="button" data-action="labels" data-value="${value}">${text}</button>`).join('')}</div>`;
+                this._toolbar.prepend(group);
+            }
+            group.querySelectorAll('button[data-action="labels"]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.value === this._labels));
+            });
+        }
+
+        _syncTools() {
+            if (this._toolbar.querySelector(':scope > .tools')) return;
+            const tools = document.createElement('div');
+            tools.className = 'tools';
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.className = 'tool';
+            clear.dataset.action = 'clear';
+            clear.textContent = '🗑️ Clear';
+            tools.appendChild(clear);
+            this._toolbar.appendChild(tools);
+        }
+
+        _syncActions() {
+            const mode = this._actionsMode();
+            if (mode !== 'show') {
+                if (this._actionsMounted !== 'hide') {
+                    this._actionRow.replaceChildren();
+                    this._panels.replaceChildren();
+                    this._actionsApi = null;
+                }
+                this._actionsMounted = 'hide';
+                return;
+            }
+            if (typeof Convert2TuluOutput === 'undefined') return;
+            if (this._actionsMounted === 'show') return;
+            this._actionsMounted = 'show';
+            this._actionRow.replaceChildren();
+            this._panels.replaceChildren();
+            this._actionsApi = Convert2TuluOutput.mountActionBar(this._actionRow, {
+                panels: this._panels,
+                getText: () => this.baravu,
+                getNode: () => this._target || this._output,
+                fonts: [
+                    { value: 'baravu', label: 'Baravu' },
+                    { value: 'baravu-mandara', label: 'Baravu Mandara' },
+                    { value: 'mallige', label: 'Mallige' }
+                ],
+                getFont: () => this._font,
+                setFont: value => this.setAttribute('font', value),
+                debugText: () => `Kannada: "${this._kannada}" → Baravu: "${this.baravu}"`
+            });
+        }
+
         _renderToolbar() {
-            const switchGroup = (caption, action, current, options) => `
-                <div class="group">
-                    <span class="caption">${caption}</span>
-                    <div class="seg" role="group" aria-label="${caption}">
-                        ${options.map(([value, text]) => `<button type="button" data-action="${action}" data-value="${value}" aria-pressed="${current === value}">${text}</button>`).join('')}
-                    </div>
-                </div>`;
-            const keysSwitch = this.getAttribute('label-switch') === 'hide' ? '' : switchGroup(
-                'Key labels:', 'labels', this._labels, [['tulu', 'Tulu'], ['kannada', 'ಕನ್ನಡ'], ['iast', 'IAST']]);
-            const copy = this._target ? '' : '<button type="button" class="tool" data-action="copy">📋 Copy</button>';
-            this._toolbar.innerHTML = `${keysSwitch}<div class="tools">${copy}<button type="button" class="tool" data-action="clear">🗑️ Clear</button></div>`;
+            this._syncLabelSwitch();
+            this._syncTools();
+            this._syncActions();
+            if (this._actionsApi) this._actionsApi.refreshDebug();
         }
 
         _renderKeys() {

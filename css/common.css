@@ -1091,6 +1091,14 @@ body.help-open {
 }
 
 @media (max-width: 768px) {
+    body.keyboard-embed .action-buttons {
+        flex-direction: row;
+    }
+
+    body.keyboard-embed .action-btn {
+        width: auto;
+    }
+
     .action-buttons-row {
         flex-direction: column;
     }
@@ -1397,9 +1405,16 @@ body.keyboard-embed #footer,
 body.keyboard-embed .keyboard-mode-switch,
 body.keyboard-embed .tool-heading,
 body.keyboard-embed .info,
-body.keyboard-embed .unicode-note,
-body.keyboard-embed #action-button-section {
+body.keyboard-embed .unicode-note {
     display: none !important;
+}
+
+body.keyboard-embed.keyboard-embed-no-actions #action-button-section {
+    display: none !important;
+}
+
+body.keyboard-embed .action-buttons {
+    margin-top: 16px;
 }
 
 body.keyboard-embed .container {

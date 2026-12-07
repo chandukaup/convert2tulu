@@ -117,14 +117,14 @@
             <p>Baravu shows Tulu script with a legacy font. The text you copy is not Unicode. Tulu Unicode types real Tulu-Tigalari characters. The Poster Maker can be embedded the same way.</p>
 
             <h3>Option 1 - Iframe</h3>
-            <p>This snippet is the <strong>Baravu keyboard</strong>, light theme. For the Tulu Unicode Keyboard, change the address to <code>https://convert2tulu.com/tulukeyboard-unicode?embed=1&amp;theme=light</code>. For the Poster Maker, use <code>https://convert2tulu.com/poster?embed=1&amp;theme=light</code>. <code>theme=light</code> is the light theme. Remove it for dark. The iframe has no system theme.</p>
+            <p>This snippet is the <strong>Baravu keyboard</strong>, light theme. For the Tulu Unicode Keyboard, change the address to <code>https://convert2tulu.com/tulukeyboard-unicode?embed=1&amp;theme=light</code>. For the Poster Maker, use <code>https://convert2tulu.com/poster?embed=1&amp;theme=light</code>. <code>theme=light</code> is the light theme. Remove it for dark. The iframe has no system theme. Copy Text, Download Image, Copy as Image, Debug, and Styling are included. <code>allow="clipboard-write"</code> lets Copy as Image work in the frame. Add <code>actions=hide</code> to the address to leave those buttons out.</p>
             <pre id="embedIframe" class="embed-snippet"></pre>
             <div class="embed-actions">
                 <button type="button" class="card-btn" id="embedCopyIframe">Copy snippet</button>
             </div>
 
             <h3>Option 2 - Script tag</h3>
-            <p>This snippet is the <strong>Tulu Unicode Keyboard</strong>. It does not need a font file. <code>theme="light"</code> and <code>theme="dark"</code> match the iframe. For the Baravu keyboard, load <code>tulu-keyboard.js</code> and use <code>&lt;tulu-keyboard theme="light" font-url="…"&gt;</code> with a Baravu font you host. For the Poster Maker, load <code>tulu-poster.js</code> and use <code>&lt;tulu-poster theme="light"&gt;</code>. That element also accepts <code>theme="auto"</code>.</p>
+            <p>This snippet is the <strong>Tulu Unicode Keyboard</strong>. It does not need a font file. <code>theme="light"</code> and <code>theme="dark"</code> match the iframe. The same Copy Text, Download Image, Copy as Image, Debug, and Styling buttons are on the element. Add <code>actions="hide"</code> to leave them out. For the Baravu keyboard, load <code>tulu-keyboard.js</code> and use <code>&lt;tulu-keyboard theme="light" font-url="…"&gt;</code> with a Baravu font you host. For the Poster Maker, load <code>tulu-poster.js</code> and use <code>&lt;tulu-poster theme="light"&gt;</code>. That element also accepts <code>theme="auto"</code>.</p>
             <pre id="embedScript" class="embed-snippet"></pre>
             <div class="embed-actions">
                 <button type="button" class="card-btn" id="embedCopyScript">Copy snippet</button>
@@ -175,7 +175,7 @@
         document.getElementById('header').innerHTML = renderHeader();
         document.getElementById('footer').innerHTML = renderFooter();
 
-        const embedIframeSnippet = '<iframe\n  src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"\n  title="Tulu keyboard"\n  style="width: 100%; height: 840px; border: 0;"></iframe>';
+        const embedIframeSnippet = '<iframe\n  src="https://convert2tulu.com/tulukeyboard?embed=1&theme=light"\n  title="Tulu keyboard"\n  allow="clipboard-write"\n  style="width: 100%; height: 1000px; border: 0;"></iframe>';
         const embedScriptSnippet = '<script src="https://convert2tulu.com/tulu-unicode-keyboard.js"><\/script>\n<tulu-unicode-keyboard theme="light" layout="wide"></tulu-unicode-keyboard>';
         document.getElementById('embedIframe').textContent = embedIframeSnippet;
         document.getElementById('embedScript').textContent = embedScriptSnippet;

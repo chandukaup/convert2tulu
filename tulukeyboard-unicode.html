@@ -23,7 +23,7 @@
     <meta name="twitter:description" content="Type real Unicode Tulu-Tigalari and copy it anywhere.">
     <meta name="twitter:image" content="https://convert2tulu.com/og-image.png">
     <meta name="twitter:creator" content="@chandukaup">
-    <link rel="stylesheet" href="/css/common.css?v=1.06">
+    <link rel="stylesheet" href="/css/common.css?v=1.10">
 </head>
 <body data-help="unicode">
     <div id="header"></div>
@@ -80,11 +80,12 @@
     </script>
 
     <script type="text/javascript" src="/js/watermark.js?v=1.01" charset="utf-8"></script>
-    <script type="text/javascript" src="/js/common.js?v=1.06" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/outputActions.js?v=1.01" charset="utf-8"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.07" charset="utf-8"></script>
     <script src="/js/unicode/mapping.js?v=1.01"></script>
     <script src="/js/unicode/converter.js?v=1.01"></script>
     <script src="/js/unicode/keyboardLogic.js?v=1.01"></script>
-    <script src="/tulu-unicode-keyboard.js?v=1.02"></script>
+    <script src="/tulu-unicode-keyboard.js?v=1.04"></script>
     <script>
         const unicodeKeyboard = document.getElementById('unicodeKeyboard');
         const unicodeCodes = document.getElementById('unicodeCodes');
@@ -107,6 +108,10 @@
             const labels = embedParams.get('labels');
             if (labels === 'tulu' || labels === 'kannada' || labels === 'iast') {
                 unicodeKeyboard.setAttribute('labels', labels);
+            }
+            const actions = embedParams.get('actions');
+            if (actions === 'hide' || actions === '0' || actions === 'false') {
+                document.body.classList.add('keyboard-embed-no-actions');
             }
             unicodeKeyboard.addEventListener('change', event => {
                 window.parent.postMessage({

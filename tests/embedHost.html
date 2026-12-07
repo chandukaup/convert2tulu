@@ -24,7 +24,7 @@
         }
         h1 { font-size: 28px; margin: 0 0 8px; }
         p { color: #475569; line-height: 1.5; }
-        iframe { width: 100%; height: 840px; border: 0; background: #fff; }
+        iframe { width: 100%; height: 1000px; border: 0; background: #fff; }
         pre {
             background: #0f172a;
             color: #e2e8f0;
@@ -40,11 +40,11 @@
         <div class="card">
             <h1>Tulu Unicode Keyboard</h1>
             <p>This host page is a light content column, the shape of a page such as GlobalTuluva’s transliteration tool. The iframe below is the drop-in snippet.</p>
-            <iframe id="unicodeFrame" title="Tulu Unicode Keyboard" src="/tulukeyboard-unicode.html?embed=1&theme=light"></iframe>
+            <iframe id="unicodeFrame" title="Tulu Unicode Keyboard" allow="clipboard-write" src="/tulukeyboard-unicode.html?embed=1&theme=light"></iframe>
             <p>postMessage text</p>
             <pre id="unicodeOut">Waiting for a key.</pre>
             <h1>Baravu keyboard</h1>
-            <iframe id="baravuFrame" title="Tulu keyboard" src="/tulukeyboard.html?embed=1&theme=light"></iframe>
+            <iframe id="baravuFrame" title="Tulu keyboard" allow="clipboard-write" src="/tulukeyboard.html?embed=1&theme=light"></iframe>
             <p>postMessage text</p>
             <pre id="baravuOut">Waiting for a key.</pre>
         </div>

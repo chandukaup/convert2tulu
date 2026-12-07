@@ -102,10 +102,27 @@ function isTulusriFont() {
 }
 
 function copyText() {
-    tuluOutput.select();
-    document.execCommand('copy');
-    showToast('Text copied to clipboard!');
-    debugLog('Text copied');
+    var text = tuluOutput.value;
+    function finish(ok) {
+        if (ok) {
+            showToast('Text copied to clipboard!');
+            debugLog('Text copied');
+        } else {
+            showToast('Could not copy. Select the text and copy it manually.');
+            debugLog('Text copy failed');
+        }
+    }
+    if (window.Convert2TuluOutput) {
+        Convert2TuluOutput.copyPlainText(text).then(function () { finish(true); }, function () { finish(false); });
+        return;
+    }
+    var ok = false;
+    try {
+        tuluOutput.focus();
+        tuluOutput.select();
+        ok = document.execCommand('copy');
+    } catch (err) { ok = false; }
+    finish(ok);
 }
 
 function clearAll() {
@@ -171,52 +188,11 @@ function toggleTheme() {
 // downloading as image
 function downloadImage() {
     const node = document.getElementById('tuluOutput');
-    
-    // Store original styles
-    const originalHeight = node.style.height;
-    const originalOverflow = node.style.overflow;
-    const originalResize = node.style.resize;
-    
-    // Expand to full content height (no scrollbar)
-    node.style.height = node.scrollHeight + 'px';
-    node.style.overflow = 'hidden';  // Changed from 'visible'
-    node.style.resize = 'none';       // Disable resize handle
-    
-    const scale = 1.5;
-    const style = {
-        transform: 'scale(' + scale + ')',
-        transformOrigin: 'top left',
-        width: node.offsetWidth + 'px',
-        height: node.scrollHeight + 'px'
-    };
-
-    const params = {
-        height: node.scrollHeight * scale,
-        width: node.offsetWidth * scale,
-        quality: 1,
-        style
-    };
-    
-    function restoreDownloadStyles() {
-        node.style.height = originalHeight;
-        node.style.overflow = originalOverflow;
-        node.style.resize = originalResize;
+    if (!window.Convert2TuluOutput) {
+        alert('Failed to download image');
+        return;
     }
-
-    domtoimage.toPng(node, params).then(function(dataUrl) {
-        restoreDownloadStyles();
-        if (typeof window.stampConvert2TuluWatermark !== 'function') return dataUrl;
-        return window.stampConvert2TuluWatermark(dataUrl, 'image/png').catch(function(error) {
-            console.error('Watermark failed:', error);
-            return dataUrl;
-        });
-    }).then(function(dataUrl) {
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = 'tulu-text.png';
-        link.click();
-    }).catch(function(error) {
-        restoreDownloadStyles();
+    Convert2TuluOutput.downloadOutputImage(node).catch(function (error) {
         console.error('Download failed:', error);
         alert('Failed to download image');
     });
@@ -224,48 +200,16 @@ function downloadImage() {
 
 function copyAsImage() {
     const node = document.getElementById('tuluOutput');
-    
-    // Store original styles
-    const originalHeight = node.style.height;
-    const originalOverflow = node.style.overflow;
-    
-    // Expand to full content
-    node.style.height = node.scrollHeight + 'px';
-    node.style.overflow = 'visible';
-    
-    const scale = 1.5;
-    const style = {
-        transform: 'scale(' + scale + ')',
-        transformOrigin: 'top left',
-        width: node.offsetWidth + 'px',
-        height: node.scrollHeight + 'px'
-    };
-
-    const params = {
-        height: node.scrollHeight * scale,
-        width: node.offsetWidth * scale,
-        quality: 1,
-        style
-    };
-    
-    domtoimage.toBlob(node, params).then(function(blob) {
-        // Restore original styles
-        node.style.height = originalHeight;
-        node.style.overflow = originalOverflow;
-        
-        // Copy to clipboard
-        return navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob })
-        ]);
-    }).then(function() {
-        alert('Image copied to clipboard!');
-    }).catch(function(error) {
-        // Restore on error
-        node.style.height = originalHeight;
-        node.style.overflow = originalOverflow;
-        
+    if (!window.Convert2TuluOutput) {
+        alert('Failed to copy image. Try downloading instead.');
+        return;
+    }
+    Convert2TuluOutput.copyOutputImage(node).then(function (result) {
+        if (result.ok) alert('Image copied to clipboard!');
+        else if (result.downloaded) alert('Clipboard blocked. The image was downloaded instead.');
+        else alert('Failed to copy image. Try downloading instead.');
+    }).catch(function (error) {
         console.error('Copy failed:', error);
-        // Clipboard might not be supported
         alert('Failed to copy image. Try downloading instead.');
     });
 }

@@ -11,6 +11,9 @@
         theme         light | dark            Same values as the iframe ?theme= query. Dark matches the site default.
         target        CSS selector of the output box
         persist       localStorage key
+        actions       show | hide             Copy Text, Download Image, Copy as Image, Debug, Styling.
+                                              Default show when this element owns the text box.
+                                              Hidden when target is set, unless actions="show".
 
     One script tag is enough. If the mapping scripts are not already on the page,
     this file loads them from the same origin as itself, then defines the element.
@@ -64,6 +67,8 @@
             outline: none;
         }
         .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-bottom: var(--tk-gap, 6px); }
+        .action-row { margin: 16px 0 0; }
+        .action-row:empty { display: none; margin: 0; }
         .tools { display: flex; gap: 6px; margin-left: auto; }
         .group { display: flex; align-items: center; gap: 6px; }
         .caption { font-size: 13px; opacity: 0.75; }
@@ -129,7 +134,7 @@
 
     class UnicodeKeyboardElement extends HTMLElement {
         static get observedAttributes() {
-            return ['labels', 'label-switch', 'layout', 'target', 'theme'];
+            return ['labels', 'label-switch', 'layout', 'target', 'theme', 'actions'];
         }
 
         constructor() {
@@ -141,16 +146,20 @@
             this.attachShadow({ mode: 'open' });
             this.shadowRoot.innerHTML = `
                 <style>${STYLES}</style>
-                <div class="toolbar" part="toolbar"></div>
                 <div class="output" part="output" role="textbox" aria-readonly="true" aria-multiline="true" aria-label="Tulu Unicode text"></div>
+                <div class="toolbar" part="toolbar"></div>
                 <div class="keyboard" part="keyboard"></div>
+                <div class="action-row" part="actions"></div>
+                <div class="action-panels"></div>
             `;
             this._toolbar = this.shadowRoot.querySelector('.toolbar');
+            this._actionRow = this.shadowRoot.querySelector('.action-row');
+            this._panels = this.shadowRoot.querySelector('.action-panels');
             this._output = this.shadowRoot.querySelector('.output');
             this._keyboard = this.shadowRoot.querySelector('.keyboard');
             this.shadowRoot.addEventListener('click', event => this._onClick(event));
             this.shadowRoot.addEventListener('mousedown', event => {
-                if (event.target.closest('button[data-action]')) event.preventDefault();
+                if (event.target.closest('.c2t-actions button, button[data-action]')) event.preventDefault();
             });
             this._keyboard.addEventListener('pointerdown', event => this._showPreview(event));
             ['pointerup', 'pointercancel', 'pointerleave'].forEach(type =>
@@ -271,6 +280,7 @@
         _applyFont() {
             this._output.style.fontFamily = FONT_STACK;
             if (this._target) this._target.style.fontFamily = FONT_STACK;
+            if (window.Convert2TuluOutput) Convert2TuluOutput.registerCaptureFont('Mallige Unicode', FONT_URL);
         }
 
         _detachTargetListeners() {
@@ -409,7 +419,9 @@
                     this.setAttribute('labels', value);
                     break;
                 case 'copy':
-                    navigator.clipboard.writeText(this._text).catch(() => console.warn('tulu-unicode-keyboard: copy failed'));
+                    if (window.Convert2TuluOutput) {
+                        Convert2TuluOutput.copyPlainText(this._text).catch(() => console.warn('tulu-unicode-keyboard: copy failed'));
+                    }
                     break;
                 case 'clear':
                     if (this._text && confirm('Clear all text?')) this.clear();
@@ -463,18 +475,74 @@
             this._renderKeys();
         }
 
-        _renderToolbar() {
-            const current = this._labels;
+        _actionsMode() {
+            const value = (this.getAttribute('actions') || '').toLowerCase();
+            if (value === 'hide' || value === '0' || value === 'false') return 'hide';
+            if (value === 'show' || value === '1' || value === 'true') return 'show';
+            return this._target ? 'hide' : 'show';
+        }
+
+        _syncLabelSwitch() {
+            const show = this.getAttribute('label-switch') !== 'hide';
+            let group = this._toolbar.querySelector(':scope > .group');
+            if (!show) {
+                if (group) group.remove();
+                return;
+            }
             const options = [['tulu', 'Tulu'], ['kannada', 'ಕನ್ನಡ'], ['iast', 'IAST']];
-            const keysSwitch = this.getAttribute('label-switch') === 'hide' ? '' : `
-                <div class="group">
-                    <span class="caption">Key labels:</span>
-                    <div class="seg" role="group" aria-label="Key labels">
-                        ${options.map(([value, text]) => `<button type="button" data-action="labels" data-value="${value}" aria-pressed="${current === value}">${text}</button>`).join('')}
-                    </div>
-                </div>`;
-            const copy = this._target ? '' : '<button type="button" class="tool" data-action="copy">Copy</button>';
-            this._toolbar.innerHTML = `${keysSwitch}<div class="tools">${copy}<button type="button" class="tool" data-action="clear">Clear</button></div>`;
+            if (!group) {
+                group = document.createElement('div');
+                group.className = 'group';
+                group.innerHTML = `<span class="caption">Key labels:</span><div class="seg" role="group" aria-label="Key labels">${options.map(([value, text]) => `<button type="button" data-action="labels" data-value="${value}">${text}</button>`).join('')}</div>`;
+                this._toolbar.prepend(group);
+            }
+            group.querySelectorAll('button[data-action="labels"]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.value === this._labels));
+            });
+        }
+
+        _syncTools() {
+            if (this._toolbar.querySelector(':scope > .tools')) return;
+            const tools = document.createElement('div');
+            tools.className = 'tools';
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.className = 'tool';
+            clear.dataset.action = 'clear';
+            clear.textContent = 'Clear';
+            tools.appendChild(clear);
+            this._toolbar.appendChild(tools);
+        }
+
+        _syncActions() {
+            const mode = this._actionsMode();
+            if (mode !== 'show') {
+                if (this._actionsMounted !== 'hide') {
+                    this._actionRow.replaceChildren();
+                    this._panels.replaceChildren();
+                    this._actionsApi = null;
+                }
+                this._actionsMounted = 'hide';
+                return;
+            }
+            if (typeof Convert2TuluOutput === 'undefined') return;
+            if (this._actionsMounted === 'show') return;
+            this._actionsMounted = 'show';
+            this._actionRow.replaceChildren();
+            this._panels.replaceChildren();
+            this._actionsApi = Convert2TuluOutput.mountActionBar(this._actionRow, {
+                panels: this._panels,
+                getText: () => this._text,
+                getNode: () => this._target || this._output,
+                debugText: () => (this._text ? TuluUnicodeLogic.codePoints(this._text) : 'Code points show up here.')
+            });
+        }
+
+        _renderToolbar() {
+            this._syncLabelSwitch();
+            this._syncTools();
+            this._syncActions();
+            if (this._actionsApi) this._actionsApi.refreshDebug();
         }
 
         _label(kannada, tulu) {
@@ -586,13 +654,13 @@
     customElements.define('tulu-unicode-keyboard', UnicodeKeyboardElement);
     }
 
-    if (typeof TuluUnicodeKeyboard !== 'undefined' && typeof joinTuluConjuncts === 'function') {
-        defineElement();
-    } else {
-        loadScript(new URL('js/unicode/mapping.js', base).href)
+    const actionsReady = typeof Convert2TuluOutput !== 'undefined'
+        ? Promise.resolve()
+        : loadScript(new URL('js/outputActions.js', base).href);
+    const logicReady = (typeof TuluUnicodeKeyboard !== 'undefined' && typeof joinTuluConjuncts === 'function')
+        ? Promise.resolve()
+        : loadScript(new URL('js/unicode/mapping.js', base).href)
             .then(() => loadScript(new URL('js/unicode/converter.js', base).href))
-            .then(() => loadScript(new URL('js/unicode/keyboardLogic.js', base).href))
-            .then(defineElement)
-            .catch(err => console.error(err));
-    }
+            .then(() => loadScript(new URL('js/unicode/keyboardLogic.js', base).href));
+    Promise.all([actionsReady, logicReady]).then(defineElement).catch(err => console.error(err));
 })();
