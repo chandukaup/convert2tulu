@@ -273,7 +273,8 @@ const PAGE_HELP = {
             'Use <strong>+ Normal Text</strong> for English, Kannada, or display fonts; double-click directly on the poster to type with your regular keyboard.',
             'Select any text layer to curve it into an arch or full circle, add outline stroke or shadow, and change font, size, color, or letter spacing.',
             'Set a solid, gradient, or photo <strong>Background</strong>, upload multiple overlay <strong>Images</strong>, add <strong>Shapes</strong>, and reorder layers in the right panel.',
-            'Use <strong>Undo / Redo</strong> (Ctrl/Cmd+Z) freely, and export at full resolution via <strong>PNG</strong>, <strong>JPG</strong>, or <strong>Copy Image</strong>.'
+            'Use <strong>Undo / Redo</strong> (Ctrl/Cmd+Z) freely, and export at full resolution via <strong>PNG</strong>, <strong>JPG</strong>, or <strong>Copy Image</strong>.',
+            'Choose the <strong>New Year</strong> template to start from Posa varsada eddeppulu. Add your name, then use <strong>Share link</strong> or <strong>Share</strong>. The link restores the same greeting.'
         ]
     }
 };

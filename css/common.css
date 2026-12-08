@@ -292,6 +292,18 @@ body {
     transform: rotate(-14deg);
 }
 
+.newyear-mention {
+    margin: -32px 0 48px;
+    text-align: center;
+    color: var(--text-secondary, #9aa1ad);
+    font-size: 15px;
+}
+
+.newyear-mention a {
+    color: var(--accent-color, #4caf50);
+    font-weight: 600;
+}
+
 /* Main Section Title */
 .main-section-title {
     text-align: center;
@@ -1054,6 +1066,10 @@ body.help-open {
                 grid-template-columns: 1fr;
                 padding: 22px 18px 8px;
                 margin-bottom: 40px;
+            }
+
+            .newyear-mention {
+                margin: -16px 8px 36px;
             }
 
             .poster-feature-copy h2 {

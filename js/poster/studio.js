@@ -51,6 +51,10 @@
                     <select class="tp-select" data-role="presetSelect" aria-label="Canvas size preset">
                         ${presetOptions}
                     </select>
+                    <select class="tp-select" data-role="templateSelect" aria-label="Poster template">
+                        <option value="">Blank canvas</option>
+                        <option value="newyear">New Year</option>
+                    </select>
                     <button type="button" class="tp-btn tp-btn-icon" data-role="undoBtn" title="Undo (Ctrl/Cmd+Z)" disabled>↶ Undo</button>
                     <button type="button" class="tp-btn tp-btn-icon" data-role="redoBtn" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>↷ Redo</button>
                     <span class="tp-zoom-badge" data-role="zoomBadge">100%</span>
@@ -59,8 +63,15 @@
                     <button type="button" class="tp-btn" data-role="clearCanvasBtn" title="Reset poster">Reset</button>
                     <button type="button" class="tp-btn" data-role="copyImgBtn" title="Copy poster image to clipboard">Copy Image</button>
                     <button type="button" class="tp-btn" data-role="downloadJpgBtn" title="Download JPG">JPG</button>
+                    <button type="button" class="tp-btn" data-role="shareLinkBtn" title="Copy a link to this poster">Share link</button>
+                    <button type="button" class="tp-btn" data-role="shareBtn" title="Share the poster image and link">Share</button>
                     <button type="button" class="tp-btn tp-btn-primary" data-role="downloadPngBtn" title="Download full-resolution PNG">Download PNG</button>
                 </div>
+            </div>
+
+            <div class="tp-share-note" data-role="shareNote" hidden>
+                <span data-role="shareNoteText">Type a name, then share your poster.</span>
+                <a data-role="makeYourOwn" href="/poster?template=newyear">Make your own</a>
             </div>
 
             <!-- Workspace -->
@@ -102,6 +113,36 @@
 
                 <!-- Right Context Inspector + Layers -->
                 <aside class="tp-inspector" aria-label="Properties and layers">
+                    <div class="tp-panel-block" data-role="greetingPanel" hidden>
+                        <div class="tp-panel-title"><span>Greeting</span></div>
+                        <div class="tp-field">
+                            <div class="tp-field-label"><span>Script</span></div>
+                            <div class="tp-seg" role="group" aria-label="Tulu script">
+                                <button type="button" data-action="greeting-script" data-value="baravu" aria-pressed="true">Baravu</button>
+                                <button type="button" data-action="greeting-script" data-value="unicode" aria-pressed="false">Unicode</button>
+                            </div>
+                            <p class="tp-hint" data-role="unicodeHint" hidden>Tulu Unicode has no short e, so ಎ and ೆ stay in Kannada letters.</p>
+                        </div>
+                        <div class="tp-field">
+                            <div class="tp-field-label"><span>Greeting</span></div>
+                            <textarea class="tp-input" data-role="greetingInput" rows="2" maxlength="120" aria-label="Greeting in Kannada"></textarea>
+                            <button type="button" class="tp-btn tp-btn-tulu tp-btn-block" data-role="editGreetingBtn">Tulu keyboard</button>
+                        </div>
+                        <div class="tp-field">
+                            <div class="tp-field-label"><span>From</span></div>
+                            <input type="text" class="tp-input" data-role="nameInput" maxlength="80" placeholder="Your name" autocomplete="name" aria-label="Your name">
+                            <button type="button" class="tp-btn tp-btn-sm tp-btn-block" data-role="nameTuluBtn">Type name in Tulu</button>
+                        </div>
+                        <div class="tp-field">
+                            <div class="tp-field-label"><span>Message</span></div>
+                            <input type="text" class="tp-input" data-role="messageInput" maxlength="120" placeholder="Optional message" aria-label="Optional message">
+                        </div>
+                        <div class="tp-field">
+                            <div class="tp-field-label"><span>Year</span></div>
+                            <input type="text" class="tp-input" data-role="yearInput" maxlength="16" placeholder="2027" aria-label="Year">
+                        </div>
+                    </div>
+
                     <!-- Background Panel (shown when nothing selected) -->
                     <div class="tp-panel-block" data-role="bgPanel">
                         <div class="tp-panel-title"><span>Background</span></div>
@@ -188,6 +229,7 @@
                                 <option value="baravu">Baravu</option>
                                 <option value="baravu-mandara">Baravu Mandara</option>
                                 <option value="mallige">Mallige</option>
+                                <option value="mallige-unicode">Mallige Unicode</option>
                             </select>
                         </div>
 
@@ -448,7 +490,16 @@
         }
 
         const uid = `tp-${++instanceSeq}`;
-        const initialPreset = PRESETS[options.preset] ? options.preset : 'square';
+        const requestedPreset = PRESETS[options.preset] ? options.preset : 'square';
+        let bootParsed = null;
+        if (options.shareUrl === 'page' && window.TuluPosterShare) {
+            bootParsed = window.TuluPosterShare.parseLocation(window.location.href, {
+                fallbackPreset: requestedPreset
+            });
+        }
+        const initialPreset = bootParsed && bootParsed.active && PRESETS[bootParsed.state.preset]
+            ? bootParsed.state.preset
+            : requestedPreset;
         const defaultTuluFont = options.font || 'baravu';
         const customFontMap = options.customFontMap || null;
         const hostEl = options.hostEl || container;
@@ -462,12 +513,15 @@
         const zoomBadge = $('zoomBadge');
 
         let currentPresetKey = initialPreset;
+        const bootBg = bootParsed && bootParsed.active && bootParsed.state.template
+            ? bootParsed.state.background
+            : null;
         const bgState = {
-            mode: 'solid',
-            color: '#1b2838',
-            grad1: '#0f2027',
-            grad2: '#2c5364',
-            gradAngle: 135,
+            mode: bootBg ? bootBg.mode : 'solid',
+            color: bootBg ? bootBg.color : '#1b2838',
+            grad1: bootBg ? bootBg.grad1 : '#0f2027',
+            grad2: bootBg ? bootBg.grad2 : '#2c5364',
+            gradAngle: bootBg ? bootBg.angle : 135,
             dimOpacity: 0,
             hasPhoto: false
         };
@@ -599,6 +653,7 @@
                 canvas.setBackgroundColor(bgState.color, () => {
                     canvas.renderAll();
                     if (recordHistory) history.saveDebounced(180);
+                    rememberBackground();
                 });
             } else if (bgState.mode === 'gradient') {
                 canvas.setBackgroundImage(null, () => {});
@@ -617,6 +672,7 @@
                 canvas.setBackgroundColor(grad, () => {
                     canvas.renderAll();
                     if (recordHistory) history.saveDebounced(180);
+                    rememberBackground();
                 });
             } else if (bgState.mode === 'photo') {
                 ensureBgOverlay(bgState.dimOpacity / 100);
@@ -646,12 +702,19 @@
             $('removeBgPhotoBtn').hidden = !bgState.hasPhoto;
         }
 
+        // ---------- Greeting share state (versioned URL) ----------
+        let shareState = null;
+        let greetingModel = { slots: {}, forceTuluName: false };
+        let suppressShare = false;
+        let shareTimer = null;
+
         // ---------- Undo / Redo History ----------
         const history = window.TuluPosterHistory.createHistory(canvas, {
             maxStates: 40,
             getMeta: () => ({
                 preset: currentPresetKey,
-                bgState: { ...bgState }
+                bgState: { ...bgState },
+                shareState: shareState ? window.TuluPosterShare.normalize(shareState) : null
             }),
             onRestore: meta => {
                 if (meta && meta.preset && PRESETS[meta.preset] && meta.preset !== currentPresetKey) {
@@ -665,6 +728,13 @@
                 if (meta && meta.bgState) {
                     Object.assign(bgState, meta.bgState);
                     syncBgInputsFromState();
+                }
+                if (meta && meta.shareState && window.TuluPosterShare && window.TuluPosterGreeting) {
+                    shareState = window.TuluPosterShare.normalize(meta.shareState);
+                    window.TuluPosterGreeting.rebind(canvas, greetingModel);
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                    syncGreetingForm();
+                    queueShareSync();
                 }
                 // Re-apply curved paths cleanly if Fabric deserialized curveSettings
                 canvas.getObjects().forEach(obj => {
@@ -697,14 +767,30 @@
             canvas,
             customFontMap,
             fabricLib: fabricRef,
-            onLiveChange: () => {
+            onLiveChange: (obj, kannada) => {
+                if (obj && obj.posterSlot && shareState && window.TuluPosterGreeting) {
+                    if (obj.posterSlot === 'greeting') shareState.greeting = kannada;
+                    else if (obj.posterSlot === 'name') shareState.name = kannada;
+                    else if (obj.posterSlot === 'message') shareState.message = kannada;
+                    shareState = window.TuluPosterShare.normalize(shareState);
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                    syncGreetingForm();
+                    queueShareSync();
+                    history.saveDebounced(280);
+                }
                 renderLayers();
             },
             onFontChange: (obj, fontKey) => {
                 $('tuluFontSelect').value = fontKey;
                 history.saveDebounced(200);
             },
-            onClose: (_obj, wasDirty) => {
+            onClose: (obj, wasDirty) => {
+                if (obj && obj.posterSlot === 'name' && shareState && !window.TuluPosterShare.hasKannada(shareState.name)) {
+                    greetingModel.forceTuluName = false;
+                    if (window.TuluPosterGreeting) {
+                        window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                    }
+                }
                 fitCanvasToStage();
                 refreshInspector();
                 renderLayers();
@@ -792,6 +878,29 @@
             }
         });
 
+        canvas.on('text:editing:entered', e => {
+            const obj = e.target;
+            if (obj && obj.posterPlaceholder && window.TuluPosterGreeting && !window.TuluPosterGreeting.isPainting()) {
+                obj.posterPlaceholder = false;
+                obj.set('text', '');
+                obj.set('opacity', 1);
+                canvas.requestRenderAll();
+            }
+        });
+
+        canvas.on('text:changed', e => {
+            const obj = e.target;
+            if (!obj || !obj.posterSlot || !shareState) return;
+            if (window.TuluPosterGreeting && window.TuluPosterGreeting.isPainting()) return;
+            if (obj.posterSlot === 'name' && !obj.tuluObject) shareState.name = obj.text === 'Your name' ? '' : obj.text;
+            else if (obj.posterSlot === 'message' && !obj.tuluObject) shareState.message = obj.text;
+            else if (obj.posterSlot === 'year') shareState.year = obj.text;
+            else return;
+            shareState = window.TuluPosterShare.normalize(shareState);
+            syncGreetingForm();
+            queueShareSync();
+        });
+
         canvas.on('text:editing:exited', e => {
             const obj = e.target;
             if (obj && obj._savedCurveDuringEdit) {
@@ -799,6 +908,19 @@
                 delete obj._savedCurveDuringEdit;
                 window.TuluPosterCurve.applyCurveToObject(obj, saved, fabricRef);
                 canvas.requestRenderAll();
+            }
+            if (obj && obj.posterSlot && shareState && window.TuluPosterGreeting && !window.TuluPosterGreeting.isPainting()) {
+                if (obj.posterSlot === 'name' && !obj.tuluObject) {
+                    shareState.name = obj.text === 'Your name' ? '' : obj.text;
+                } else if (obj.posterSlot === 'message' && !obj.tuluObject) {
+                    shareState.message = obj.text;
+                } else if (obj.posterSlot === 'year') {
+                    shareState.year = obj.text;
+                }
+                shareState = window.TuluPosterShare.normalize(shareState);
+                window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                syncGreetingForm();
+                queueShareSync();
             }
             history.save();
             renderLayers();
@@ -813,10 +935,15 @@
 
         // ---------- Inspector & Layers Sync ----------
         function getUserObjects() {
-            return canvas.getObjects().filter(o => !o.isBgOverlay);
+            return canvas.getObjects().filter(o => {
+                if (!o || o.isBgOverlay || o.posterDecor) return false;
+                if (o.posterSlot && o.visible === false) return false;
+                return true;
+            });
         }
 
         function getLayerLabel(obj) {
+            if (obj.posterSlot && obj.layerName) return obj.layerName;
             if (obj.layerName) return obj.layerName;
             if (obj.tuluObject) {
                 const preview = (obj.tuluKannada || '').trim().replace(/\s+/g, ' ');
@@ -833,7 +960,7 @@
         }
 
         function isTextObject(obj) {
-            return Boolean(obj && (obj.type === 'i-text' || obj.type === 'text' || obj.type === 'textbox'));
+            return Boolean(obj && (obj.type === 'i-text' || obj.type === 'text' || obj.type === 'textbox' || obj.posterShaped));
         }
 
         function isShapeObject(obj) {
@@ -884,14 +1011,14 @@
 
             if (isTextObject(obj)) {
                 $('textPanel').hidden = false;
-                $('curvePanel').hidden = false;
-                $('effectsPanel').hidden = false;
+                $('curvePanel').hidden = Boolean(obj.posterSlot);
+                $('effectsPanel').hidden = Boolean(obj.posterSlot);
 
                 const isTulu = Boolean(obj.tuluObject);
                 $('tuluEditRow').hidden = !isTulu;
-                $('tuluFontRow').hidden = !isTulu;
-                $('normalFontRow').hidden = isTulu;
-                $('normalStyleRow').hidden = isTulu;
+                $('tuluFontRow').hidden = !isTulu || Boolean(obj.posterSlot);
+                $('normalFontRow').hidden = isTulu || Boolean(obj.posterSlot);
+                $('normalStyleRow').hidden = isTulu || Boolean(obj.posterSlot);
 
                 if (isTulu) {
                     $('tuluFontSelect').value = obj.tuluFont || 'baravu';
@@ -1249,6 +1376,7 @@
             }
             fitCanvasToStage();
             canvas.requestRenderAll();
+            onPresetChanged();
             history.save();
         });
 
@@ -1256,6 +1384,13 @@
         $('redoBtn').addEventListener('click', () => history.redo());
 
         function resetCanvas(skipConfirm = false) {
+            if (shareState && shareState.template && window.TuluPosterShare) {
+                if (!skipConfirm && !confirm('Reset this greeting to the template?')) return;
+                drawer.close();
+                const fresh = window.TuluPosterShare.defaults(shareState.template, currentPresetKey);
+                applyShareState(fresh, { record: true, writeUrl: true });
+                return;
+            }
             if (!skipConfirm && getUserObjects().length > 0 && !confirm('Clear all layers and reset the poster?')) {
                 return;
             }
@@ -1397,6 +1532,10 @@
                     cloned.tuluFont = obj.tuluFont;
                     cloned.editable = false;
                 }
+                if (cloned.posterSlot) {
+                    delete cloned.posterSlot;
+                    cloned.layerName = 'Copy';
+                }
                 if (isTextObject(cloned)) {
                     window.TuluPosterCurve.attachTextEnhancements(cloned);
                     if (cloned.boxBgPadding > 0) cloned.objectCaching = false;
@@ -1428,6 +1567,10 @@
         function deleteSelected() {
             const active = canvas.getActiveObjects();
             if (!active.length) return;
+            if (active.some(o => o.posterSlot)) {
+                showStudioToast('That line is part of the greeting. Clear it in the Greeting panel.');
+                return;
+            }
             drawer.close();
             active.forEach(o => {
                 if (!o.isBgOverlay) canvas.remove(o);
@@ -1480,6 +1623,13 @@
             const obj = canvas.getActiveObject();
             if (!isTextObject(obj)) return;
             obj.set('fill', e.target.value);
+            if (obj.posterSlot === 'name' && greetingModel.slots && greetingModel.slots.from) {
+                greetingModel.slots.from.set('fill', e.target.value);
+            }
+            captureSlotPaint(obj);
+            if (shareState && shareState.script === 'unicode' && obj.posterSlot && window.TuluPosterGreeting) {
+                window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+            }
             canvas.requestRenderAll();
             history.saveDebounced(200);
         });
@@ -1491,6 +1641,14 @@
             $('fontSizeVal').textContent = String(size);
             obj.set('fontSize', size);
             reCurveIfNeeded(obj);
+            captureSlotPaint(obj);
+            if (obj.posterSlot && window.TuluPosterGreeting && shareState) {
+                if (shareState.script === 'unicode') {
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                } else {
+                    window.TuluPosterGreeting.layout(canvas, shareState, greetingModel);
+                }
+            }
             canvas.requestRenderAll();
             history.saveDebounced(200);
         });
@@ -1809,6 +1967,10 @@
                 } else if (action === 'lock') {
                     setObjectLocked(obj, !isLocked(obj));
                 } else if (action === 'delete') {
+                    if (obj.posterSlot) {
+                        showStudioToast('That line is part of the greeting. Clear it in the Greeting panel.');
+                        return;
+                    }
                     if (drawer.getActiveObject() === obj) drawer.close();
                     canvas.remove(obj);
                     if (canvas.getActiveObject() === obj) canvas.discardActiveObject();
@@ -1981,18 +2143,441 @@
         }
         document.addEventListener('keydown', onKeydown);
 
-        // Initial render + snapshot
-        fitCanvasToStage();
-        canvas.renderAll();
-        syncBgInputsFromState();
-        refreshInspector();
-        renderLayers();
-        history.save(true);
+        function ensureShareState() {
+            if (!window.TuluPosterShare) return null;
+            if (!shareState) shareState = window.TuluPosterShare.defaults('', currentPresetKey);
+            return shareState;
+        }
+
+        function addressPath(state) {
+            const full = window.TuluPosterShare.writeUrl(window.location.href, state, {
+                keep: ['embed', 'theme', 'accent']
+            });
+            const url = new URL(full);
+            return url.pathname + url.search;
+        }
+
+        function posterBase() {
+            const here = new URL(window.location.href);
+            if (/\/poster(\.html)?$/.test(here.pathname)) return here.origin + here.pathname;
+            return 'https://convert2tulu.com/poster';
+        }
+
+        function publicShareHref(state) {
+            const safe = state || (window.TuluPosterShare
+                ? window.TuluPosterShare.defaults('', currentPresetKey)
+                : null);
+            if (!window.TuluPosterShare || !safe) return window.location.href;
+            return window.TuluPosterShare.writeUrl(posterBase(), safe, { keep: [] });
+        }
+
+        function writeAddressNow() {
+            if (options.shareUrl !== 'page' || !shareState || !window.TuluPosterShare) return;
+            const path = addressPath(shareState);
+            const current = window.location.pathname + window.location.search;
+            if (path !== current) window.history.replaceState(null, '', path);
+        }
+
+        function queueShareSync() {
+            if (suppressShare || options.shareUrl !== 'page' || !shareState || !window.TuluPosterShare) return;
+            if (shareTimer) clearTimeout(shareTimer);
+            shareTimer = setTimeout(() => {
+                shareTimer = null;
+                writeAddressNow();
+            }, 200);
+        }
+
+        function setControlValue(el, value) {
+            if (el && el.value !== value) el.value = value;
+        }
+
+        function syncGreetingForm() {
+            const panel = $('greetingPanel');
+            const note = $('shareNote');
+            if (!panel || !note || !$('templateSelect')) return;
+            const active = Boolean(shareState && shareState.template === 'newyear');
+            panel.hidden = !active;
+            note.hidden = !active;
+            $('templateSelect').value = active ? 'newyear' : (shareState && shareState.template) || '';
+            if (!active || !shareState || !window.TuluPosterShare) return;
+            setControlValue($('greetingInput'), shareState.greeting);
+            setControlValue($('nameInput'), shareState.name);
+            setControlValue($('messageInput'), shareState.message);
+            setControlValue($('yearInput'), shareState.year);
+            studioEl.querySelectorAll('[data-action="greeting-script"]').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.value === shareState.script));
+            });
+            if ($('unicodeHint')) $('unicodeHint').hidden = shareState.script !== 'unicode';
+            const base = window.TuluPosterShare.defaults(shareState.template, shareState.preset);
+            const custom = Boolean(shareState.name || shareState.message
+                || shareState.greeting !== base.greeting
+                || shareState.script !== base.script
+                || shareState.year !== base.year);
+            if ($('shareNoteText')) {
+                $('shareNoteText').textContent = custom
+                    ? 'This greeting is ready to share.'
+                    : 'Type a name, then share your poster.';
+            }
+            if ($('makeYourOwn')) {
+                const own = window.TuluPosterShare.writeUrl(
+                    window.location.href,
+                    window.TuluPosterShare.defaults('newyear', 'square'),
+                    { keep: ['embed', 'theme', 'accent'] }
+                );
+                const ownUrl = new URL(own);
+                $('makeYourOwn').setAttribute('href', ownUrl.pathname + ownUrl.search);
+            }
+        }
+
+        function captureSlotPaint(obj) {
+            if (!obj || !obj.posterSlot || !shareState || !window.TuluPosterShare) return;
+            const color = rgbToHex(typeof obj.fill === 'string' ? obj.fill : '', '');
+            const size = Math.round(Number(obj.fontSize) || 0);
+            const map = {
+                greeting: ['greetingColor', 'greetingSize'],
+                name: ['nameColor', 'nameSize'],
+                message: ['messageColor', 'messageSize'],
+                year: ['yearColor', 'yearSize']
+            };
+            const keys = map[obj.posterSlot];
+            if (!keys) return;
+            if (color) shareState[keys[0]] = color;
+            if (size) shareState[keys[1]] = size;
+            shareState = window.TuluPosterShare.normalize(shareState);
+            queueShareSync();
+        }
+
+        function rememberBackground() {
+            if (suppressShare || !shareState || !shareState.template || !window.TuluPosterShare) return;
+            const mode = bgState.mode === 'gradient' ? 'gradient' : 'solid';
+            shareState.background = {
+                mode: mode,
+                color: bgState.color,
+                grad1: bgState.grad1,
+                grad2: bgState.grad2,
+                angle: bgState.gradAngle
+            };
+            shareState = window.TuluPosterShare.normalize(shareState);
+            queueShareSync();
+        }
+
+        function prepareFonts(state) {
+            const TT = window.TuluPosterTuluText;
+            if (!TT) return Promise.resolve();
+            const jobs = [
+                TT.ensureFontLoaded('Playfair Display', 64, fabricRef),
+                TT.ensureFontLoaded('baravu_1', 88, fabricRef),
+                TT.ensureFontLoaded('Noto Sans Kannada', 64, fabricRef)
+            ];
+            if (document.fonts && document.fonts.load) {
+                jobs.push(document.fonts.load("italic 600 42px 'Playfair Display'").catch(() => null));
+                jobs.push(document.fonts.load("700 48px 'Playfair Display'").catch(() => null));
+            }
+            if (state && state.script === 'unicode') {
+                jobs.push(TT.ensureFontLoaded('Mallige Unicode', 88, fabricRef));
+                if (document.fonts && document.fonts.load) {
+                    const shaped = '78px "Mallige Unicode", "Noto Sans Kannada"';
+                    jobs.push(document.fonts.load(shaped).then(function () {
+                        const ctx = document.createElement('canvas').getContext('2d');
+                        ctx.font = shaped;
+                        ctx.measureText('ಪೊಸ');
+                    }).catch(function () { return null; }));
+                }
+            }
+            const ready = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () { return null; }) : Promise.resolve();
+            return Promise.all(jobs).then(function () { return ready; });
+        }
+
+        function applyShareState(next, opts) {
+            const flags = opts || {};
+            if (!window.TuluPosterShare || !window.TuluPosterGreeting) return Promise.resolve();
+            shareState = window.TuluPosterShare.normalize(next, currentPresetKey);
+            if (PRESETS[shareState.preset] && shareState.preset !== currentPresetKey) {
+                currentPresetKey = shareState.preset;
+                const p = PRESETS[currentPresetKey];
+                canvas.setWidth(p.width);
+                canvas.setHeight(p.height);
+                $('presetSelect').value = currentPresetKey;
+                lastDisplayW = 0;
+                lastDisplayH = 0;
+                fitCanvasToStage();
+            }
+            suppressShare = true;
+            if (shareState.template) {
+                bgState.mode = shareState.background.mode === 'gradient' ? 'gradient' : 'solid';
+                bgState.color = shareState.background.color;
+                bgState.grad1 = shareState.background.grad1;
+                bgState.grad2 = shareState.background.grad2;
+                bgState.gradAngle = shareState.background.angle;
+                bgState.hasPhoto = false;
+                bgState.dimOpacity = 0;
+                if ($('removeBgPhotoBtn')) $('removeBgPhotoBtn').hidden = true;
+                canvas.setBackgroundImage(null, () => {});
+                syncBgInputsFromState();
+                applyBackground(false);
+                greetingModel.decorKey = '';
+            }
+            return prepareFonts(shareState).then(() => {
+                if (shareState.template) {
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                } else if (flags.clearTemplate) {
+                    window.TuluPosterGreeting.clear(canvas, greetingModel);
+                }
+                syncGreetingForm();
+                refreshInspector();
+                renderLayers();
+                suppressShare = false;
+                if (flags.writeUrl) writeAddressNow();
+                if (flags.record) history.save();
+            }).catch(err => {
+                suppressShare = false;
+                console.error('tulu-poster: greeting failed', err);
+            });
+        }
+
+        function onPresetChanged() {
+            if (!window.TuluPosterShare) return;
+            if (!shareState) {
+                shareState = window.TuluPosterShare.defaults('', currentPresetKey);
+                queueShareSync();
+                return;
+            }
+            const previous = shareState.preset;
+            const oldDefaults = window.TuluPosterShare.defaults(shareState.template, previous);
+            const nextDefaults = window.TuluPosterShare.defaults(shareState.template, currentPresetKey);
+            window.TuluPosterShare.SIZE_KEYS.forEach(key => {
+                if (shareState[key] === oldDefaults[key]) shareState[key] = nextDefaults[key];
+            });
+            shareState.preset = currentPresetKey;
+            shareState = window.TuluPosterShare.normalize(shareState);
+            if (shareState.template && window.TuluPosterGreeting) {
+                greetingModel.decorKey = '';
+                prepareFonts(shareState).then(() => {
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                    syncGreetingForm();
+                    refreshInspector();
+                    renderLayers();
+                });
+            }
+            queueShareSync();
+        }
+
+        function watchGreetingField(el, apply) {
+            if (!el) return;
+            const run = () => {
+                if (!shareState || suppressShare || !window.TuluPosterShare) return;
+                apply(el.value);
+                shareState = window.TuluPosterShare.normalize(shareState);
+                if (window.TuluPosterGreeting && shareState.template) {
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                }
+                syncGreetingForm();
+                queueShareSync();
+                history.saveDebounced(300);
+            };
+            el.addEventListener('input', run);
+        }
+
+        function wireGreetingForm() {
+            if (!window.TuluPosterShare) return;
+            watchGreetingField($('greetingInput'), value => { shareState.greeting = value; });
+            watchGreetingField($('nameInput'), value => {
+                shareState.name = value;
+                if (!window.TuluPosterShare.hasKannada(value)) greetingModel.forceTuluName = false;
+            });
+            watchGreetingField($('messageInput'), value => { shareState.message = value; });
+            watchGreetingField($('yearInput'), value => { shareState.year = value; });
+
+            studioEl.querySelectorAll('[data-action="greeting-script"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!shareState) return;
+                    shareState.script = btn.dataset.value === 'unicode' ? 'unicode' : 'baravu';
+                    applyShareState(shareState, { record: true, writeUrl: true });
+                });
+            });
+
+            if ($('editGreetingBtn')) {
+                $('editGreetingBtn').addEventListener('click', () => {
+                    const obj = greetingModel.slots && greetingModel.slots.greeting;
+                    if (obj) openTuluDrawer(obj);
+                });
+            }
+            if ($('nameTuluBtn')) {
+                $('nameTuluBtn').addEventListener('click', () => {
+                    if (!shareState || !window.TuluPosterGreeting) return;
+                    greetingModel.forceTuluName = true;
+                    window.TuluPosterGreeting.sync(canvas, fabricRef, shareState, greetingModel);
+                    const obj = greetingModel.slots && greetingModel.slots.name;
+                    if (obj) openTuluDrawer(obj);
+                });
+            }
+            if ($('templateSelect')) {
+                $('templateSelect').addEventListener('change', () => {
+                    const id = $('templateSelect').value;
+                    if (shareState && shareState.template && id !== shareState.template && (shareState.name || shareState.message)) {
+                        if (!confirm('Leave this greeting? The name and message on it will be cleared.')) {
+                            $('templateSelect').value = shareState.template;
+                            return;
+                        }
+                    }
+                    if (!id) {
+                        drawer.close();
+                        shareState = window.TuluPosterShare.defaults('', currentPresetKey);
+                        if (window.TuluPosterGreeting) window.TuluPosterGreeting.clear(canvas, greetingModel);
+                        bgState.mode = 'solid';
+                        bgState.color = '#1b2838';
+                        bgState.grad1 = '#0f2027';
+                        bgState.grad2 = '#2c5364';
+                        bgState.gradAngle = 135;
+                        bgState.hasPhoto = false;
+                        bgState.dimOpacity = 0;
+                        syncBgInputsFromState();
+                        applyBackground(false);
+                        syncGreetingForm();
+                        writeAddressNow();
+                        refreshInspector();
+                        renderLayers();
+                        history.save();
+                        return;
+                    }
+                    const fresh = window.TuluPosterShare.defaults(id, currentPresetKey);
+                    applyShareState(fresh, { record: true, writeUrl: true });
+                });
+            }
+
+            if ($('shareLinkBtn')) {
+                $('shareLinkBtn').addEventListener('click', () => {
+                    const link = publicShareHref(ensureShareState());
+                    copyPosterText(link).then(ok => {
+                        if (ok) {
+                            flashButton($('shareLinkBtn'), 'Link copied');
+                            showStudioToast('Link copied');
+                        } else {
+                            showStudioToast('Could not copy the link');
+                        }
+                    });
+                });
+            }
+            if ($('shareBtn')) {
+                $('shareBtn').addEventListener('click', () => { sharePosterFile(); });
+            }
+        }
+
+        function flashButton(btn, text) {
+            if (!btn) return;
+            const previous = btn.textContent;
+            btn.textContent = text;
+            setTimeout(() => { btn.textContent = previous; }, 2000);
+        }
+
+        function copyPosterText(text) {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                return navigator.clipboard.writeText(text).then(() => true).catch(() => copyPosterTextFallback(text));
+            }
+            return Promise.resolve(copyPosterTextFallback(text));
+        }
+
+        function copyPosterTextFallback(text) {
+            try {
+                const area = document.createElement('textarea');
+                area.value = text;
+                area.setAttribute('readonly', '');
+                area.style.position = 'fixed';
+                area.style.left = '-9999px';
+                document.body.appendChild(area);
+                area.select();
+                const ok = document.execCommand('copy');
+                area.remove();
+                return ok;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        function downloadBlobFile(blob, name) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2500);
+        }
+
+        function posterFileName() {
+            return shareState && shareState.template === 'newyear' ? 'tulu-new-year.png' : 'tulu-poster.png';
+        }
+
+        function watermarkedPng() {
+            const rendered = renderCleanDataUrl('png');
+            const finish = dataUrl => ({ dataUrl: dataUrl, blob: dataUrlToBlob(dataUrl) });
+            if (typeof window.stampConvert2TuluWatermark !== 'function') {
+                return Promise.resolve(finish(rendered.dataUrl));
+            }
+            return window.stampConvert2TuluWatermark(rendered.dataUrl, 'image/png')
+                .then(finish)
+                .catch(err => {
+                    console.error('tulu-poster: watermark failed', err);
+                    return finish(rendered.dataUrl);
+                });
+        }
+
+        function sharePosterFile() {
+            const link = publicShareHref(ensureShareState());
+            return watermarkedPng().then(stamped => {
+                const file = new File([stamped.blob], posterFileName(), { type: 'image/png' });
+                let canFiles = false;
+                try {
+                    canFiles = Boolean(navigator.canShare && navigator.canShare({ files: [file] }));
+                } catch (err) {
+                    canFiles = false;
+                }
+                if (canFiles) {
+                    return navigator.share({
+                        files: [file],
+                        title: 'Posa varsada eddeppulu',
+                        text: 'Posa varsada eddeppulu\n' + link,
+                        url: link
+                    }).catch(err => {
+                        if (err && err.name === 'AbortError') return null;
+                        downloadBlobFile(file, file.name);
+                        return copyPosterText(link).then(ok => {
+                            showStudioToast(ok ? 'Image downloaded and link copied' : 'Image downloaded');
+                        });
+                    });
+                }
+                downloadBlobFile(file, file.name);
+                return copyPosterText(link).then(ok => {
+                    showStudioToast(ok ? 'Image downloaded and link copied' : 'Image downloaded');
+                });
+            }).catch(err => {
+                console.error('tulu-poster: share failed', err);
+                showStudioToast('Could not prepare the image');
+            });
+        }
+
+        const whenReady = (async () => {
+            wireGreetingForm();
+            if (bootParsed && bootParsed.reason === 'unknown-version') {
+                showStudioToast('This share link is from a newer poster, so it opened with the default poster.');
+            }
+            if (bootParsed && bootParsed.active) {
+                await applyShareState(bootParsed.state, { record: false, writeUrl: true });
+            }
+            fitCanvasToStage();
+            canvas.renderAll();
+            syncBgInputsFromState();
+            refreshInspector();
+            renderLayers();
+            history.save(true);
+        })();
 
         return {
             canvas,
             history,
             drawer,
+            whenReady,
             exportImage,
             reset: () => resetCanvas(true),
             setPreset: key => {

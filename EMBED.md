@@ -17,6 +17,8 @@ Live demos, kept out of the sitemap: [iframe example](https://convert2tulu.com/e
 
 The snippet below is the **Baravu keyboard**. For the Tulu Unicode Keyboard, change the address to `https://convert2tulu.com/tulukeyboard-unicode?embed=1&theme=light`. For the Poster Maker, use `https://convert2tulu.com/poster?embed=1&theme=light`.
 
+`embed=1` still hides the site header. Greeting links add their own query (`v`, `t`, and the fields in [docs/poster-share.md](docs/poster-share.md)) and do not replace `embed`, `theme`, or `accent`. `https://convert2tulu.com/poster?embed=1&theme=light&preset=portrait` is unchanged. `template=newyear` opens the New Year greeting inside the frame.
+
 Light page (white or pale background, the usual case):
 
 ```html

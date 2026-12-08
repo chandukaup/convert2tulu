@@ -66,8 +66,20 @@ body.tp-embed-page {
     background: var(--tp-bg, #181a1f);
 }
 
-body.tp-embed-page .poster-tool-heading {
+body.tp-embed-page .poster-tool-heading,
+body.tp-embed-page .poster-lead {
     display: none;
+}
+
+.poster-lead {
+    margin: -4px 0 14px;
+    color: var(--text-secondary, #9aa1ad);
+    font-size: 15px;
+}
+
+.poster-lead a {
+    color: var(--accent-color, #4caf50);
+    font-weight: 600;
 }
 
 body.tp-embed-page .tp-studio {
@@ -93,6 +105,50 @@ body.tp-embed-page .tp-studio {
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+}
+
+.tp-share-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    background: rgba(246, 215, 138, 0.12);
+    border-bottom: 1px solid var(--tp-border);
+    color: var(--tp-text);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.tp-share-note a {
+    color: var(--tp-tulu-accent);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tp-hint {
+    margin: 8px 0 0;
+    color: var(--tp-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.tp-field .tp-input,
+.tp-field textarea.tp-input {
+    width: 100%;
+}
+
+textarea.tp-input {
+    display: block;
+    resize: vertical;
+    min-height: 58px;
+    line-height: 1.45;
+}
+
+.tp-btn-block {
+    width: 100%;
+    margin-top: 8px;
 }
 
 .tp-select,

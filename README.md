@@ -39,6 +39,14 @@ Baravu text only looks like Tulu in a Baravu font. Tulu Unicode text is Unicode.
 
 All converters allow you to download the converted text as an image. You can customize the font color, weight, and size, as well as the background color. Additionally, you can upload your own background image before downloading.
 
+## Greeting posters
+
+The Poster Maker can open a ready-made greeting from a link. Nothing is stored on a server: the link is the poster.
+
+New Year: [https://convert2tulu.com/poster?template=newyear](https://convert2tulu.com/poster?template=newyear)
+
+A filled-in link looks like `https://convert2tulu.com/poster?v=1&t=newyear&n=Your%20name`. `v=1` is the version. The field names, defaults, and what a bad link does are in [docs/poster-share.md](docs/poster-share.md). That file is the contract if another site reuses the same links.
+
 ## Add a keyboard to your site
 
 ### Option 1 - Iframe

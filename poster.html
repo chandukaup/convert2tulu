@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tulu Poster Maker - Create Posters in Tulu Script Online</title>
-    <meta name="description" content="Free online Tulu poster maker. Combine Tulu script (with built-in Tulu keyboard), normal fonts, curved and circular text, backgrounds, photos, and shapes.">
+    <meta name="description" content="Free online Tulu poster maker. Design a poster, or open a ready-made New Year greeting, add your name, and share the link. Tulu keyboard included.">
     <meta name="author" content="Chandrahasa">
     <link rel="canonical" href="https://convert2tulu.com/poster">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -26,8 +26,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@500;700;800&family=Noto+Sans+Kannada:wght@400;700&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap">
-    <link rel="stylesheet" href="/css/common.css?v=1.06">
-    <link rel="stylesheet" href="/css/poster.css?v=1.04">
+    <link rel="stylesheet" href="/css/common.css?v=1.09">
+    <link rel="stylesheet" href="/css/poster.css?v=1.05">
 </head>
 <body data-help="poster">
     <!-- Header (hidden in ?embed=1 mode) -->
@@ -36,7 +36,8 @@
     <!-- Main Poster Studio -->
     <div class="poster-page-container" id="posterContainer">
         <h1 class="tool-heading poster-tool-heading">Tulu Poster Maker</h1>
-        <tulu-poster id="tuluPoster" preset="square"></tulu-poster>
+        <p class="poster-lead">New Year greeting: <a href="/poster?template=newyear">Posa varsada eddeppulu</a>.</p>
+        <tulu-poster id="tuluPoster" preset="square" share-url="page"></tulu-poster>
     </div>
 
     <!-- Footer (hidden in ?embed=1 mode) -->
@@ -53,8 +54,7 @@
                 document.body.classList.add('tp-embed-page');
                 const container = document.getElementById('posterContainer');
                 container.classList.remove('poster-page-container');
-                const heading = container.querySelector('.poster-tool-heading');
-                if (heading) heading.remove();
+                container.querySelectorAll('.poster-tool-heading, .poster-lead').forEach(el => el.remove());
             } else {
                 document.getElementById('header').innerHTML = renderHeader();
                 document.getElementById('footer').innerHTML = renderFooter();
@@ -97,7 +97,7 @@
         })();
     </script>
 
-    <script type="text/javascript" src="/js/common.js?v=1.06" charset="utf-8"></script>
-    <script src="/tulu-poster.js?v=1.06"></script>
+    <script type="text/javascript" src="/js/common.js?v=1.08" charset="utf-8"></script>
+    <script src="/tulu-poster.js?v=1.07"></script>
 </body>
 </html>

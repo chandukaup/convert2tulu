@@ -50,10 +50,14 @@
         { src: () => FABRIC_CDN, loaded: () => typeof window.fabric !== 'undefined' },
         { src: () => new URL('js/baravu/mapping.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof KB_CONSONANTS_MAPPING !== 'undefined' },
         { src: () => new URL('js/baravu/converter.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof window.convertKannadaToASCII === 'function' },
+        { src: () => new URL('js/unicode/mapping.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof KANNADA_TO_TULU_UNICODE !== 'undefined' },
+        { src: () => new URL('js/unicode/converter.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof window.convertKannadaToTuluUnicode === 'function' },
         { src: () => new URL('tulu-keyboard.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(customElements.get('tulu-keyboard')) },
         { src: () => new URL('js/poster/curve.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterCurve) },
         { src: () => new URL('js/poster/history.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterHistory) },
         { src: () => new URL('js/poster/tuluText.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterTuluText) },
+        { src: () => new URL('js/poster/shareState.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterShare) },
+        { src: () => new URL('js/poster/greeting.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterGreeting) },
         { src: () => new URL('js/watermark.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => typeof window.stampConvert2TuluWatermark === 'function' },
         { src: () => new URL('js/poster/studio.js' + SCRIPT_URL.search, SCRIPT_BASE).href, loaded: () => Boolean(window.TuluPosterStudio) }
     ];
@@ -102,14 +106,22 @@
                         window.TuluPosterTuluText.registerFontFace(entry.family, entry.url)
                     );
                     return Promise.all(regPromises).then(() => {
+                        const unicodeFontUrl = new URL('assets/fonts/MalligeUnicode-v2.woff2', SCRIPT_BASE).href;
+                        if (window.TuluPosterTuluText && typeof window.TuluPosterTuluText.configureUnicodeFont === 'function') {
+                            window.TuluPosterTuluText.configureUnicodeFont(unicodeFontUrl);
+                        }
                         this._studio = window.TuluPosterStudio.mount(this, {
                             hostEl: this,
                             preset: this.getAttribute('preset') || 'square',
                             font: this.getAttribute('font') || 'baravu',
-                            customFontMap
+                            customFontMap,
+                            shareUrl: this.getAttribute('share-url') === 'page' ? 'page' : null
                         });
-                        if (this._resolveReady) this._resolveReady(this._studio);
-                        this.dispatchEvent(new CustomEvent('ready', { bubbles: true, composed: true }));
+                        const pending = this._studio && this._studio.whenReady ? this._studio.whenReady : Promise.resolve();
+                        return pending.then(() => {
+                            if (this._resolveReady) this._resolveReady(this._studio);
+                            this.dispatchEvent(new CustomEvent('ready', { bubbles: true, composed: true }));
+                        });
                     });
                 })
                 .catch(err => {
