@@ -7,11 +7,50 @@
     const TULU_FONTS = {
         'baravu': { family: 'baravu_1', label: 'Baravu' },
         'baravu-mandara': { family: 'baravu_mandara', label: 'Baravu Mandara' },
-        'mallige': { family: 'mallige_v1_4', label: 'Mallige' }
+        'mallige': { family: 'mallige_v1_4', label: 'Mallige' },
+        'mallige-unicode': { family: 'Mallige Unicode', label: 'Mallige Unicode' }
     };
 
     const DEFAULT_TULU_KANNADA = 'ತುಳು';
+    const UNICODE_FONT_KEY = 'mallige-unicode';
+    let unicodeFontUrl = '';
     const registeredCustomFonts = new Map();
+
+    function configureUnicodeFont(url) {
+        unicodeFontUrl = url || '';
+    }
+
+    function displayTextFor(kannada, fontKey) {
+        const source = String(kannada ?? '');
+        if (fontKey === UNICODE_FONT_KEY && typeof convertKannadaToTuluUnicode === 'function') {
+            return convertKannadaToTuluUnicode(source);
+        }
+        return kannadaToBaravu(source);
+    }
+
+    function unicodeStyles(text) {
+        const styles = {};
+        String(text || '').split('\n').forEach((line, lineIndex) => {
+            const chars = Array.from(line);
+            chars.forEach((ch, charIndex) => {
+                const cp = ch.codePointAt(0);
+                const isTulu = cp >= 0x11380 && cp <= 0x113FF;
+                if (isTulu || ch === ' ' || ch === '\t') return;
+                if (!styles[lineIndex]) styles[lineIndex] = {};
+                styles[lineIndex][charIndex] = { fontFamily: 'Noto Sans Kannada' };
+            });
+        });
+        return styles;
+    }
+
+    function applyScriptStyles(obj) {
+        if (!obj) return;
+        if (obj.tuluFont === UNICODE_FONT_KEY) {
+            obj.set('styles', unicodeStyles(obj.text));
+        } else if (obj.styles && Object.keys(obj.styles).length) {
+            obj.set('styles', {});
+        }
+    }
 
     function getFontFamily(fontKey, customFontMap) {
         if (customFontMap && customFontMap[fontKey] && customFontMap[fontKey].family) {
@@ -65,9 +104,10 @@
         const kannada = options.kannada !== undefined ? String(options.kannada) : DEFAULT_TULU_KANNADA;
         const fontKey = TULU_FONTS[options.fontKey] ? options.fontKey : 'baravu';
         const fontFamily = options.fontFamily || getFontFamily(fontKey, options.customFontMap);
-        const baravu = kannadaToBaravu(kannada);
+        const display = displayTextFor(kannada, fontKey);
+        const TextClass = options.textbox && fabricRef.Textbox ? fabricRef.Textbox : fabricRef.IText;
 
-        const obj = new fabricRef.IText(baravu, {
+        const obj = new TextClass(display, {
             left: options.left ?? 540,
             top: options.top ?? 540,
             originX: 'center',
@@ -76,16 +116,21 @@
             fontSize: options.fontSize || 84,
             fill: options.fill || '#ffffff',
             textAlign: 'center',
-            lineHeight: 1.35,
+            lineHeight: options.lineHeight || 1.35,
+            charSpacing: options.charSpacing || 0,
+            width: options.width,
+            splitByGrapheme: false,
             editable: false,
             stroke: options.stroke || '',
             strokeWidth: options.strokeWidth || 0,
             paintFirst: 'stroke'
         });
+        if (options.shadow) obj.set('shadow', options.shadow);
 
         obj.tuluObject = true;
         obj.tuluKannada = kannada;
         obj.tuluFont = fontKey;
+        applyScriptStyles(obj);
         obj.curveSettings = { mode: 'none', strength: 0, flip: false };
         obj.layerName = '';
         if (typeof window !== 'undefined' && window.TuluPosterCurve && typeof window.TuluPosterCurve.attachTextEnhancements === 'function') {
@@ -98,11 +143,12 @@
     function syncKannadaToObject(obj, kannada, { canvas, fabricLib } = {}) {
         if (!obj || !obj.tuluObject) return '';
         const safeKannada = String(kannada ?? '');
-        const baravu = kannadaToBaravu(safeKannada);
+        const baravu = displayTextFor(safeKannada, obj.tuluFont);
         const center = typeof obj.getCenterPoint === 'function' ? obj.getCenterPoint() : null;
 
         obj.tuluKannada = safeKannada;
         obj.set('text', baravu);
+        applyScriptStyles(obj);
 
         if (obj.curveSettings && obj.curveSettings.mode && obj.curveSettings.mode !== 'none' && window.TuluPosterCurve) {
             window.TuluPosterCurve.applyCurveToObject(obj, obj.curveSettings, fabricLib);
@@ -127,15 +173,20 @@
         obj.tuluFont = validKey;
 
         const customEntry = customFontMap && customFontMap[validKey];
+        const unicodePromise = validKey === UNICODE_FONT_KEY && unicodeFontUrl
+            ? registerFontFace(family, unicodeFontUrl)
+            : Promise.resolve();
         const regPromise = customEntry && customEntry.url
             ? registerFontFace(family, customEntry.url)
-            : Promise.resolve();
+            : unicodePromise;
 
         return regPromise
             .then(() => ensureFontLoaded(family, obj.fontSize || 48, fabricLib))
             .then(() => {
                 const center = typeof obj.getCenterPoint === 'function' ? obj.getCenterPoint() : null;
                 obj.set('fontFamily', family);
+                obj.set('text', displayTextFor(obj.tuluKannada, validKey));
+                applyScriptStyles(obj);
                 if (obj.curveSettings && obj.curveSettings.mode !== 'none' && window.TuluPosterCurve) {
                     window.TuluPosterCurve.applyCurveToObject(obj, obj.curveSettings, fabricLib);
                 } else {
@@ -197,19 +248,22 @@
 
         function applyKeyboardFont(fontKey) {
             const validKey = TULU_FONTS[fontKey] ? fontKey : 'baravu';
-            const customEntry = customFontMap && customFontMap[validKey];
+            // The on-screen keyboard draws Baravu. Unicode posters still edit
+            // the Kannada source through that keyboard; the canvas shows Mallige Unicode.
+            const keyboardKey = validKey === UNICODE_FONT_KEY ? 'baravu' : validKey;
+            const customEntry = customFontMap && customFontMap[keyboardKey];
             if (customEntry && customEntry.url) {
-                keyboardEl.setAttribute('font', validKey);
+                keyboardEl.setAttribute('font', keyboardKey);
                 keyboardEl.setAttribute('font-url', customEntry.url);
             } else {
                 keyboardEl.removeAttribute('font-url');
-                keyboardEl.setAttribute('font', validKey);
+                keyboardEl.setAttribute('font', keyboardKey);
             }
-            if (fontSelectEl && fontSelectEl.value !== validKey) {
-                fontSelectEl.value = validKey;
+            if (fontSelectEl && validKey !== UNICODE_FONT_KEY && fontSelectEl.value !== validKey) {
+                fontSelectEl.value = keyboardKey;
             }
             if (previewInputEl) {
-                const family = getFontFamily(validKey, customFontMap);
+                const family = getFontFamily(keyboardKey, customFontMap);
                 previewInputEl.style.fontFamily = `'${family}', Arial, sans-serif`;
             }
         }
@@ -378,10 +432,14 @@
     window.TuluPosterTuluText = {
         TULU_FONTS,
         DEFAULT_TULU_KANNADA,
+        UNICODE_FONT_KEY,
         getFontFamily,
+        configureUnicodeFont,
         registerFontFace,
         ensureFontLoaded,
         kannadaToBaravu,
+        displayTextFor,
+        applyScriptStyles,
         createTuluTextObject,
         syncKannadaToObject,
         setTuluObjectFont,

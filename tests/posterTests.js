@@ -312,11 +312,156 @@ function testSyllableSplitting() {
     );
 }
 
+// ============================================
+// SUITE 5: Greeting share links (v1)
+// ============================================
+function testShareState() {
+    console.log('\n🧪 Testing greeting share link encode/decode...\n');
+    const S = window.TuluPosterShare;
+    PosterTestRunner.assert(Boolean(S && S.parse && S.encode), 'Share state module is loaded', 'TuluPosterShare missing');
+    if (!S) return;
+
+    const check = S.newYearBaravuCheck(convertKannadaToASCII);
+    PosterTestRunner.assert(
+        check.match === true && check.actual === 'epas vsfd eAewAwpApulu' && check.kannada === 'ಪೊಸ ವರ್ಸದ ಎಡ್ಡೆಪ್ಪುಲು',
+        'New Year Kannada converts to the owner Baravu string epas vsfd eAewAwpApulu',
+        `expected ${check.expected}, got ${check.actual}`
+    );
+
+    const fresh = S.defaults('newyear', 'square');
+    PosterTestRunner.assert(
+        S.encode(fresh) === 'v=1&t=newyear',
+        'Default New Year link is v=1&t=newyear',
+        `got ${S.encode(fresh)}`
+    );
+
+    const friendly = S.parse('?template=newyear');
+    PosterTestRunner.assert(
+        friendly.active && friendly.state.template === 'newyear' && friendly.state.greeting === S.NEW_YEAR_KANNADA && friendly.state.script === 'baravu',
+        'template=newyear opens the New Year greeting',
+        JSON.stringify(friendly)
+    );
+
+    const story = S.parse('?template=newyear&preset=story');
+    PosterTestRunner.assert(
+        story.state.preset === 'story' && story.state.greetingSize === S.defaults('newyear', 'story').greetingSize,
+        'Legacy preset=story is kept when the share link has no p',
+        `preset=${story.state.preset} size=${story.state.greetingSize}`
+    );
+
+    const named = S.normalize(Object.assign({}, fresh, {
+        name: 'ರವಿ & A+B',
+        message: 'See you in Kudla',
+        script: 'unicode',
+        preset: 'story',
+        greetingColor: '#ffcc00'
+    }));
+    const query = S.encode(named);
+    const round = S.parse(query);
+    PosterTestRunner.assert(
+        round.active && S.stateEquals(round.state, named) && query.indexOf('sc=u') !== -1 && query.indexOf('p=st') !== -1,
+        'Kannada name, ampersand, plus, unicode script, and story size survive a round trip',
+        `query=${query} parsed=${JSON.stringify(round.state)}`
+    );
+
+    const hashLink = S.parseLocation('https://convert2tulu.com/poster#v=1&t=newyear&n=' + encodeURIComponent('ಮೀರಾ'));
+    PosterTestRunner.assert(
+        hashLink.active && hashLink.state.name === 'ಮೀರಾ' && hashLink.state.template === 'newyear',
+        'Hash form of a share link restores Kannada text',
+        JSON.stringify(hashLink.state && hashLink.state.name)
+    );
+
+    const badVersion = S.parse('?v=9&t=newyear&n=Nope');
+    PosterTestRunner.assert(
+        badVersion.active === false && badVersion.reason === 'unknown-version' && badVersion.state === null,
+        'Unknown version is ignored instead of half-applied',
+        JSON.stringify(badVersion)
+    );
+
+    const bad = S.parse('?v=1&t=not-a-template&gc=zzzz&gs=nope&bg=notacolor&n=' + encodeURIComponent('ಅ'));
+    PosterTestRunner.assert(
+        bad.active && bad.reason === 'unknown-template' && bad.state.template === '' && bad.state.name === 'ಅ' && bad.state.greetingSize === 72 && bad.state.greetingColor === '#ffffff',
+        'Unknown template and bad color, size, and background fall back to defaults',
+        JSON.stringify(bad)
+    );
+
+    const clamped = S.parse('?v=1&t=newyear&gs=99999&nz=1&gc=zzzz');
+    PosterTestRunner.assert(
+        clamped.state.greetingSize === 240 && clamped.state.nameSize === 16 && clamped.state.greetingColor === S.defaults('newyear', 'square').greetingColor,
+        'Huge size is clamped to 240, a tiny size is clamped to 16, and a bad color falls back',
+        `gs=${clamped.state.greetingSize} nz=${clamped.state.nameSize} gc=${clamped.state.greetingColor}`
+    );
+
+    const hiddenYear = S.normalize(Object.assign({}, fresh, { year: '' }));
+    const hidden = S.parse(S.encode(hiddenYear));
+    PosterTestRunner.assert(
+        hidden.state.year === '' && S.encode(hiddenYear).indexOf('y=') !== -1,
+        'An empty year is stored and restored so the year line can be hidden',
+        S.encode(hiddenYear)
+    );
+
+    const longName = 'ನ'.repeat(200);
+    const clipped = S.parse('?v=1&t=newyear&n=' + encodeURIComponent(longName));
+    PosterTestRunner.assert(
+        Array.from(clipped.state.name).length === S.LIMITS.name && clipped.state.name === 'ನ'.repeat(S.LIMITS.name),
+        'Over-long Kannada text is clipped on character boundaries',
+        `len=${Array.from(clipped.state.name).length}`
+    );
+
+    const junk = S.parse('%%%');
+    PosterTestRunner.assert(
+        junk.active === false && junk.reason === 'none',
+        'Broken query text does not throw and does not activate a poster',
+        JSON.stringify(junk)
+    );
+
+    const none = S.parse('?embed=1&theme=light&preset=portrait');
+    PosterTestRunner.assert(
+        none.active === false,
+        'Existing embed query embed, theme, and preset is not treated as a greeting link',
+        JSON.stringify(none)
+    );
+
+    const kept = S.writeUrl('https://convert2tulu.com/poster?embed=1&theme=light&preset=portrait', fresh, { keep: ['embed', 'theme', 'accent'] });
+    PosterTestRunner.assert(
+        kept.indexOf('embed=1') !== -1 && kept.indexOf('theme=light') !== -1 && kept.indexOf('v=1') !== -1 && kept.indexOf('preset=') === -1,
+        'Writing a greeting link keeps embed and theme and drops the old preset param',
+        kept
+    );
+
+    if (typeof convertKannadaToTuluUnicode === 'function') {
+        const unicode = convertKannadaToTuluUnicode(S.NEW_YEAR_KANNADA);
+        const hasTulu = Array.from(unicode).some(ch => {
+            const cp = ch.codePointAt(0);
+            return cp >= 0x11380 && cp <= 0x113FF;
+        });
+        const hasShortE = unicode.indexOf('ಎ') !== -1 && unicode.indexOf('ೆ') !== -1;
+        PosterTestRunner.assert(
+            hasTulu && hasShortE && unicode !== S.NEW_YEAR_BARAVU,
+            'Tulu Unicode version keeps Tulu letters and leaves short e in Kannada',
+            unicode
+        );
+    } else {
+        PosterTestRunner.assert(false, 'Unicode converter is available for the New Year line', 'convertKannadaToTuluUnicode missing');
+    }
+
+    if (window.TuluPosterGreeting && window.TuluPosterGreeting.yFractions) {
+        const square = window.TuluPosterGreeting.yFractions(1080, 1080);
+        const tall = window.TuluPosterGreeting.yFractions(1080, 1920);
+        PosterTestRunner.assert(
+            tall.year > square.year && tall.name !== square.name && tall.message !== square.message,
+            'Story size uses a different vertical layout from the square poster',
+            JSON.stringify({ square: square, story: tall })
+        );
+    }
+}
+
 function runAllPosterTests() {
     PosterTestRunner.stats = { passed: 0, failed: 0 };
     testCurveGeometry();
     testHistoryManager();
     testTuluTextSync();
     testSyllableSplitting();
+    testShareState();
     PosterTestRunner.printSummary();
 }

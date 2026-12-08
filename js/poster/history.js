@@ -23,7 +23,12 @@
         'lockScalingX',
         'lockScalingY',
         'lockRotation',
-        'hasControls'
+        'hasControls',
+        'posterSlot',
+        'posterDecor',
+        'posterRule',
+        'posterPlaceholder',
+        'posterShaped'
     ];
 
     function createHistory(canvas, options = {}) {
@@ -42,6 +47,7 @@
             // Strip serialized text.path (Fabric v5 can't revive plain JSON path before renderAll);
             // curveSettings is the source of truth and is re-applied during loadFromJSON reviver.
             if (canvasJson && Array.isArray(canvasJson.objects)) {
+                canvasJson.objects = canvasJson.objects.filter(o => o && !o.posterDecor && !o.posterShaped);
                 canvasJson.objects.forEach(o => {
                     if (o && o.curveSettings && o.path) {
                         delete o.path;
